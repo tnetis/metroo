@@ -6,6 +6,7 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.Interpolator
 import android.view.animation.OvershootInterpolator
 import android.view.animation.PathInterpolator
+import code.name.monkey.retromusic.App
 import code.name.monkey.retromusic.BuildConfig
 
 /**

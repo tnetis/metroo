@@ -23,6 +23,7 @@ import code.name.monkey.retromusic.activities.ErrorActivity
 import code.name.monkey.retromusic.activities.MainActivity
 import code.name.monkey.retromusic.appshortcuts.DynamicShortcutManager
 import code.name.monkey.retromusic.helper.WallpaperAccentManager
+import com.google.android.material.color.DynamicColors
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -33,6 +34,11 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+
+        // Nightly: Material 3 dynamic color replaces the ATE accent engine
+        if (BuildConfig.NIGHTLY_MOTION) {
+            DynamicColors.applyToActivitiesIfAvailable(this)
+        }
 
         startKoin {
             androidContext(this@App)
@@ -45,7 +51,9 @@ class App : Application() {
                 .coloredNavigationBar(true)
                 .commit()
         }
-        wallpaperAccentManager.init()
+        if (!BuildConfig.NIGHTLY_MOTION) {
+            wallpaperAccentManager.init()
+        }
 
         if (VersionUtils.hasNougatMR())
             DynamicShortcutManager(this).initDynamicShortcuts()

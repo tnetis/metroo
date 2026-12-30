@@ -24,8 +24,10 @@ import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
 import androidx.core.os.LocaleListCompat
 import code.name.monkey.appthemehelper.common.ATHToolbarActivity
 import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.BuildConfig
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.*
+import code.name.monkey.retromusic.util.theme.ThemeMode
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.theme.getNightMode
 import code.name.monkey.retromusic.util.theme.getThemeResValue
@@ -49,6 +51,16 @@ abstract class AbsThemeActivity : ATHToolbarActivity(), Runnable {
     }
 
     private fun updateTheme() {
+        if (BuildConfig.NIGHTLY_MOTION) {
+            // Nightly-only Material 3 theming: MD3 base themes (dynamic color
+            // is applied in App.onCreate); ATE accent/custom font are bypassed.
+            setTheme(
+                if (generalThemeValue == ThemeMode.BLACK) R.style.Theme_RetroMusic_MD3_Black
+                else R.style.Theme_RetroMusic_MD3
+            )
+            setDefaultNightMode(getNightMode())
+            return
+        }
         setTheme(getThemeResValue())
         if (PreferenceUtil.materialYou) {
             setDefaultNightMode(getNightMode())
