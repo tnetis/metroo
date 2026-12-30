@@ -132,7 +132,7 @@ class AppWidgetSmall : BaseAppWidget() {
             )
             appWidgetView.setImageViewBitmap(R.id.image, roundedBitmap)
 
-            pushUpdate(appContext, appWidgetIds, appWidgetView)
+            pushUpdate(service, appWidgetIds, appWidgetView)
         }
 
         // Shared artwork + palette across all widgets: decoded/extracted once per song

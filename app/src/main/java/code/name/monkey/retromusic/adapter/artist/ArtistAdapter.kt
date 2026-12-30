@@ -99,8 +99,8 @@ class ArtistAdapter(
         }
         // Plain cover load: palette is only computed in player/notification
         Glide.with(activity)
-            .artistImageOptions(artist)
             .load(RetroGlideExtension.getArtistModel(artist))
+            .artistImageOptions(artist)
             .transition(RetroGlideExtension.getDefaultTransition())
             .into(holder.image!!)
     }
