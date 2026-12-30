@@ -18,33 +18,27 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.AnimatedVectorDrawable
-import android.os.Bundle
 import android.view.MenuItem
-import android.view.View
 import android.view.animation.DecelerateInterpolator
-import android.widget.ImageButton
-import android.widget.TextView
+import android.widget.ImageView
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.lifecycleScope
 import code.name.monkey.appthemehelper.util.ColorUtil
 import code.name.monkey.appthemehelper.util.VersionUtils
 import code.name.monkey.retromusic.R
-import code.name.monkey.retromusic.databinding.FragmentFullPlayerControlsBinding
 import code.name.monkey.retromusic.db.PlaylistEntity
 import code.name.monkey.retromusic.db.toSongEntity
-import code.name.monkey.retromusic.extensions.*
+import code.name.monkey.retromusic.extensions.applyColor
+import code.name.monkey.retromusic.extensions.getTintedDrawable
 import code.name.monkey.retromusic.fragments.LibraryViewModel
 import code.name.monkey.retromusic.fragments.ReloadType
-import code.name.monkey.retromusic.fragments.base.AbsPlayerControlsFragment
-import code.name.monkey.retromusic.fragments.base.goToAlbum
-import code.name.monkey.retromusic.fragments.base.goToArtist
+import code.name.monkey.retromusic.fragments.base.StandardPlayerControlsFragment
 import code.name.monkey.retromusic.helper.MusicPlayerRemote
-import code.name.monkey.retromusic.helper.PlayPauseButtonOnClickHandler
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.service.MusicService
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
-import com.google.android.material.slider.Slider
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -53,62 +47,47 @@ import org.koin.androidx.viewmodel.ext.android.activityViewModel
 /**
  * Created by hemanths on 20/09/17.
  */
-
 class FullPlaybackControlsFragment :
-    AbsPlayerControlsFragment(R.layout.fragment_full_player_controls),
+    StandardPlayerControlsFragment(R.layout.fragment_full_player_controls),
     PopupMenu.OnMenuItemClickListener {
 
     private val libraryViewModel: LibraryViewModel by activityViewModel()
-    private var _binding: FragmentFullPlayerControlsBinding? = null
-    private val binding get() = _binding!!
 
-    override val progressSlider: Slider
-        get() = binding.progressSlider
+    private val playerMenu: ImageView?
+        get() = controlsView?.findViewById(R.id.playerMenu)
 
-    override val shuffleButton: ImageButton
-        get() = binding.shuffleButton
+    private val songFavourite: ImageView?
+        get() = controlsView?.findViewById(R.id.songFavourite)
 
-    override val repeatButton: ImageButton
-        get() = binding.repeatButton
+    override val selectText: Boolean = false
 
-    override val nextButton: ImageButton
-        get() = binding.nextButton
-
-    override val previousButton: ImageButton
-        get() = binding.previousButton
-
-    override val songTotalTime: TextView
-        get() = binding.songTotalTime
-
-    override val songCurrentProgress: TextView
-        get() = binding.songCurrentProgress
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        _binding = FragmentFullPlayerControlsBinding.bind(view)
-
-        setUpMusicControllers()
-        binding.songTotalTime.setTextColor(Color.WHITE)
-        binding.songCurrentProgress.setTextColor(Color.WHITE)
-        binding.title.isSelected = true
-        binding.title.setOnClickListener {
-            goToAlbum(requireActivity())
+    override fun setUpPlayPause() {
+        super.setUpPlayPause()
+        playPauseButton?.let { button ->
+            button.pivotX = (button.width / 2).toFloat()
+            button.pivotY = (button.height / 2).toFloat()
         }
-        binding.text.setOnClickListener {
-            goToArtist(requireActivity())
-        }
+    }
+
+    override fun setUpExtraControls() {
+        songTotalTime?.setTextColor(Color.WHITE)
+        songCurrentProgress?.setTextColor(Color.WHITE)
+        setupFavourite()
+        setupMenu()
     }
 
     public override fun show() {
-        binding.playPauseButton.animate()
-            .scaleX(1f)
-            .scaleY(1f)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
+        playPauseButton?.let { button ->
+            button.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
     }
 
     public override fun hide() {
-        binding.playPauseButton.apply {
+        playPauseButton?.apply {
             scaleX = 0f
             scaleY = 0f
             rotation = 0f
@@ -120,76 +99,33 @@ class FullPlaybackControlsFragment :
         lastDisabledPlaybackControlsColor = ColorUtil.withAlpha(color.primaryTextColor, 0.3f)
 
         val tintList = ColorStateList.valueOf(color.primaryTextColor)
-        binding.playerMenu.imageTintList = tintList
-        binding.songFavourite.imageTintList = tintList
+        playerMenu?.imageTintList = tintList
+        songFavourite?.imageTintList = tintList
         volumeFragment?.setTintableColor(color.primaryTextColor)
-        binding.progressSlider.applyColor(color.primaryTextColor)
-        binding.title.setTextColor(color.primaryTextColor)
-        binding.text.setTextColor(color.secondaryTextColor)
-        binding.songInfo.setTextColor(color.secondaryTextColor)
-        binding.songCurrentProgress.setTextColor(color.secondaryTextColor)
-        binding.songTotalTime.setTextColor(color.secondaryTextColor)
+        progressSlider?.applyColor(color.primaryTextColor)
+        titleView?.setTextColor(color.primaryTextColor)
+        textView?.setTextColor(color.secondaryTextColor)
+        songInfoView?.setTextColor(color.secondaryTextColor)
+        songCurrentProgress?.setTextColor(color.secondaryTextColor)
+        songTotalTime?.setTextColor(color.secondaryTextColor)
 
-        binding.playPauseButton.backgroundTintList = tintList
-        binding.playPauseButton.imageTintList = ColorStateList.valueOf(color.backgroundColor)
+        (playPauseButton as? FloatingActionButton)?.let { button ->
+            button.backgroundTintList = tintList
+            button.imageTintList = ColorStateList.valueOf(color.backgroundColor)
+        }
 
         updateRepeatState()
         updateShuffleState()
         updatePrevNextColor()
     }
 
-    override fun onServiceConnected() {
-        updatePlayPauseDrawableState()
-        updateRepeatState()
-        updateShuffleState()
-        updateSong()
-    }
-
-    private fun updateSong() {
-        val song = MusicPlayerRemote.currentSong
-        binding.title.text = song.title
-        binding.text.text = song.artistName
+    override fun updateSong() {
+        super.updateSong()
         updateIsFavorite()
-        if (PreferenceUtil.isSongInfo) {
-            binding.songInfo.text = getSongInfo(song)
-            binding.songInfo.show()
-        } else {
-            binding.songInfo.hide()
-        }
-    }
-
-    override fun onPlayingMetaChanged() {
-        super.onPlayingMetaChanged()
-        updateSong()
-    }
-
-    override fun onPlayStateChanged() {
-        updatePlayPauseDrawableState()
-    }
-
-    private fun updatePlayPauseDrawableState() {
-        if (MusicPlayerRemote.isPlaying) {
-            binding.playPauseButton.setImageResource(R.drawable.ic_pause)
-        } else {
-            binding.playPauseButton.setImageResource(R.drawable.ic_play_arrow_white_32dp)
-        }
-    }
-
-    private fun setUpPlayPauseFab() {
-        binding.playPauseButton.setOnClickListener(PlayPauseButtonOnClickHandler())
-
-        binding.playPauseButton.pivotX = (binding.playPauseButton.width / 2).toFloat()
-        binding.playPauseButton.pivotY = (binding.playPauseButton.height / 2).toFloat()
-    }
-
-    private fun setUpMusicControllers() {
-        setUpPlayPauseFab()
-        setupFavourite()
-        setupMenu()
     }
 
     private fun setupMenu() {
-        binding.playerMenu.setOnClickListener {
+        playerMenu?.setOnClickListener {
             val popupMenu = PopupMenu(requireContext(), it)
             popupMenu.setOnMenuItemClickListener(this)
             popupMenu.inflate(R.menu.menu_player)
@@ -203,16 +139,8 @@ class FullPlaybackControlsFragment :
         return (parentFragment as FullPlayerFragment).onMenuItemClick(item!!)
     }
 
-    override fun onRepeatModeChanged() {
-        updateRepeatState()
-    }
-
-    override fun onShuffleModeChanged() {
-        updateShuffleState()
-    }
-
     private fun setupFavourite() {
-        binding.songFavourite.setOnClickListener {
+        songFavourite?.setOnClickListener {
             toggleFavorite(MusicPlayerRemote.currentSong)
         }
     }
@@ -235,7 +163,7 @@ class FullPlaybackControlsFragment :
                     icon,
                     Color.WHITE
                 )
-                binding.songFavourite.apply {
+                songFavourite?.apply {
                     setImageDrawable(drawable)
                     if (drawable is AnimatedVectorDrawable) {
                         drawable.start()
@@ -262,10 +190,5 @@ class FullPlaybackControlsFragment :
 
     fun onFavoriteToggled() {
         toggleFavorite(MusicPlayerRemote.currentSong)
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 }

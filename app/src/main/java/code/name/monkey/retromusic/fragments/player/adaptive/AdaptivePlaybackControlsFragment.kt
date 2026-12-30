@@ -3,8 +3,8 @@
  *
  * Licensed under the GNU General Public License v3
  *
- * This is free software: you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by
+ * This is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
  *
  * This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
@@ -14,89 +14,22 @@
  */
 package code.name.monkey.retromusic.fragments.player.adaptive
 
-import android.os.Bundle
-import android.view.View
-import android.widget.ImageButton
-import android.widget.TextView
 import code.name.monkey.appthemehelper.util.ATHUtil
 import code.name.monkey.appthemehelper.util.ColorUtil
 import code.name.monkey.appthemehelper.util.MaterialValueHelper
 import code.name.monkey.appthemehelper.util.TintHelper
-import code.name.monkey.retromusic.extensions.*
 import code.name.monkey.retromusic.R
-import code.name.monkey.retromusic.databinding.FragmentAdaptivePlayerPlaybackControlsBinding
-import code.name.monkey.retromusic.fragments.base.AbsPlayerControlsFragment
-import code.name.monkey.retromusic.helper.MusicPlayerRemote
+import code.name.monkey.retromusic.extensions.accentColor
+import code.name.monkey.retromusic.extensions.applyColor
+import code.name.monkey.retromusic.extensions.ripAlpha
+import code.name.monkey.retromusic.fragments.base.StandardPlayerControlsFragment
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
-import com.google.android.material.slider.Slider
 
 class AdaptivePlaybackControlsFragment :
-    AbsPlayerControlsFragment(R.layout.fragment_adaptive_player_playback_controls) {
+    StandardPlayerControlsFragment(R.layout.fragment_adaptive_player_playback_controls) {
 
-    private var _binding: FragmentAdaptivePlayerPlaybackControlsBinding? = null
-    private val binding get() = _binding!!
-
-    override val progressSlider: Slider
-        get() = binding.progressSlider
-
-    override val shuffleButton: ImageButton
-        get() = binding.shuffleButton
-
-    override val repeatButton: ImageButton
-        get() = binding.repeatButton
-
-    override val nextButton: ImageButton
-        get() = binding.nextButton
-
-    override val previousButton: ImageButton
-        get() = binding.previousButton
-
-    override val songTotalTime: TextView
-        get() = binding.songTotalTime
-
-    override val songCurrentProgress: TextView
-        get() = binding.songCurrentProgress
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        _binding = FragmentAdaptivePlayerPlaybackControlsBinding.bind(view)
-
-        setUpPlayPauseFab()
-    }
-
-    private fun updateSong() {
-        if (PreferenceUtil.isSongInfo) {
-            binding.songInfo.text = getSongInfo(MusicPlayerRemote.currentSong)
-            binding.songInfo.show()
-        } else {
-            binding.songInfo.hide()
-        }
-    }
-
-    override fun onPlayingMetaChanged() {
-        super.onPlayingMetaChanged()
-        updateSong()
-    }
-
-    override fun onServiceConnected() {
-        updatePlayPauseDrawableState()
-        updateRepeatState()
-        updateShuffleState()
-        updateSong()
-    }
-
-    override fun onPlayStateChanged() {
-        updatePlayPauseDrawableState()
-    }
-
-    override fun onRepeatModeChanged() {
-        updateRepeatState()
-    }
-
-    override fun onShuffleModeChanged() {
-        updateShuffleState()
-    }
+    override val bounceOnPlayPause: Boolean = true
 
     override fun setColor(color: MediaNotificationProcessor) {
         if (ColorUtil.isColorLight(
@@ -118,53 +51,26 @@ class AdaptivePlaybackControlsFragment :
         updateRepeatState()
         updateShuffleState()
         updatePrevNextColor()
-        updatePlayPauseColor()
 
-        val colorFinal = if (PreferenceUtil.isAdaptiveColor) {
+        val colorFinal = (if (PreferenceUtil.isAdaptiveColor) {
             color.primaryTextColor
         } else {
             accentColor()
-        }.ripAlpha()
+        }).ripAlpha()
 
-        TintHelper.setTintAuto(
-            binding.playPauseButton,
-            MaterialValueHelper.getPrimaryTextColor(context, ColorUtil.isColorLight(colorFinal)),
-            false
-        )
-        TintHelper.setTintAuto(binding.playPauseButton, colorFinal, true)
-        binding.progressSlider.applyColor(colorFinal)
+        playPauseButton?.let { button ->
+            TintHelper.setTintAuto(
+                button,
+                MaterialValueHelper.getPrimaryTextColor(context, ColorUtil.isColorLight(colorFinal)),
+                false
+            )
+            TintHelper.setTintAuto(button, colorFinal, true)
+        }
+        progressSlider?.applyColor(colorFinal)
         volumeFragment?.setTintable(colorFinal)
     }
 
-    private fun updatePlayPauseColor() {
-        // playPauseButton.setColorFilter(lastPlaybackControlsColor, PorterDuff.Mode.SRC_IN);
-    }
+    public override fun show() {}
 
-    private fun setUpPlayPauseFab() {
-        binding.playPauseButton.setOnClickListener {
-            if (MusicPlayerRemote.isPlaying) {
-                MusicPlayerRemote.pauseSong()
-            } else {
-                MusicPlayerRemote.resumePlaying()
-            }
-            it.showBounceAnimation()
-        }
-    }
-
-    private fun updatePlayPauseDrawableState() {
-        if (MusicPlayerRemote.isPlaying) {
-            binding.playPauseButton.setImageResource(R.drawable.ic_pause)
-        } else {
-            binding.playPauseButton.setImageResource(R.drawable.ic_play_arrow_white_32dp)
-        }
-    }
-
-    override fun show() {}
-
-    override fun hide() {}
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
+    public override fun hide() {}
 }

@@ -14,123 +14,47 @@
  */
 package code.name.monkey.retromusic.fragments.player.color
 
-import code.name.monkey.retromusic.util.AppMotion
-
 import android.animation.Animator
 import android.graphics.Color
-import android.os.Bundle
 import android.view.View
 import android.view.ViewAnimationUtils
-import android.view.animation.AccelerateInterpolator
 import android.view.animation.DecelerateInterpolator
-import android.widget.ImageButton
-import android.widget.TextView
 import code.name.monkey.appthemehelper.util.ColorUtil
 import code.name.monkey.appthemehelper.util.TintHelper
 import code.name.monkey.retromusic.R
-import code.name.monkey.retromusic.databinding.FragmentColorPlayerPlaybackControlsBinding
 import code.name.monkey.retromusic.extensions.applyColor
-import code.name.monkey.retromusic.extensions.getSongInfo
-import code.name.monkey.retromusic.extensions.hide
-import code.name.monkey.retromusic.extensions.show
-import code.name.monkey.retromusic.fragments.base.AbsPlayerControlsFragment
-import code.name.monkey.retromusic.fragments.base.goToAlbum
-import code.name.monkey.retromusic.fragments.base.goToArtist
-import code.name.monkey.retromusic.helper.MusicPlayerRemote
-import code.name.monkey.retromusic.util.PreferenceUtil
+import code.name.monkey.retromusic.fragments.base.StandardPlayerControlsFragment
+import code.name.monkey.retromusic.util.AppMotion
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
-import com.google.android.material.slider.Slider
 import kotlin.math.sqrt
 
 class ColorPlaybackControlsFragment :
-    AbsPlayerControlsFragment(R.layout.fragment_color_player_playback_controls) {
+    StandardPlayerControlsFragment(R.layout.fragment_color_player_playback_controls) {
 
-    private var _binding: FragmentColorPlayerPlaybackControlsBinding? = null
-    private val binding get() = _binding!!
+    override val bounceOnPlayPause: Boolean = true
 
-    override val progressSlider: Slider
-        get() = binding.progressSlider
+    override val playDrawableRes: Int = R.drawable.ic_play_arrow
 
-    override val shuffleButton: ImageButton
-        get() = binding.shuffleButton
-
-    override val repeatButton: ImageButton
-        get() = binding.repeatButton
-
-    override val nextButton: ImageButton
-        get() = binding.nextButton
-
-    override val previousButton: ImageButton
-        get() = binding.previousButton
-
-    override val songTotalTime: TextView
-        get() = binding.songTotalTime
-
-    override val songCurrentProgress: TextView
-        get() = binding.songCurrentProgress
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        _binding = FragmentColorPlayerPlaybackControlsBinding.bind(view)
-
-        setUpPlayPauseFab()
-        binding.title.isSelected = true
-        binding.text.isSelected = true
-        binding.title.setOnClickListener {
-            goToAlbum(requireActivity())
+    override fun setUpPlayPause() {
+        playPauseButton?.let { button ->
+            TintHelper.setTintAuto(button, Color.WHITE, true)
+            TintHelper.setTintAuto(button, Color.BLACK, false)
         }
-        binding.text.setOnClickListener {
-            goToArtist(requireActivity())
-        }
-    }
-
-    private fun updateSong() {
-        val song = MusicPlayerRemote.currentSong
-        binding.title.text = song.title
-        binding.text.text = song.artistName
-
-        if (PreferenceUtil.isSongInfo) {
-            binding.songInfo.text = getSongInfo(song)
-            binding.songInfo.show()
-        } else {
-            binding.songInfo.hide()
-        }
-    }
-
-    override fun onServiceConnected() {
-        updatePlayPauseDrawableState()
-        updateRepeatState()
-        updateShuffleState()
-        updateSong()
-    }
-
-    override fun onPlayingMetaChanged() {
-        super.onPlayingMetaChanged()
-        updateSong()
-    }
-
-    override fun onPlayStateChanged() {
-        updatePlayPauseDrawableState()
-    }
-
-    override fun onRepeatModeChanged() {
-        updateRepeatState()
-    }
-
-    override fun onShuffleModeChanged() {
-        updateShuffleState()
+        super.setUpPlayPause()
     }
 
     override fun setColor(color: MediaNotificationProcessor) {
-        TintHelper.setTintAuto(binding.playPauseButton, color.primaryTextColor, true)
-        TintHelper.setTintAuto(binding.playPauseButton, color.backgroundColor, false)
-        binding.progressSlider.applyColor(color.primaryTextColor)
+        playPauseButton?.let { button ->
+            TintHelper.setTintAuto(button, color.primaryTextColor, true)
+            TintHelper.setTintAuto(button, color.backgroundColor, false)
+        }
+        progressSlider?.applyColor(color.primaryTextColor)
 
-        binding.title.setTextColor(color.primaryTextColor)
-        binding.text.setTextColor(color.secondaryTextColor)
-        binding.songInfo.setTextColor(color.secondaryTextColor)
-        binding.songCurrentProgress.setTextColor(color.secondaryTextColor)
-        binding.songTotalTime.setTextColor(color.secondaryTextColor)
+        titleView?.setTextColor(color.primaryTextColor)
+        textView?.setTextColor(color.secondaryTextColor)
+        songInfoView?.setTextColor(color.secondaryTextColor)
+        songCurrentProgress?.setTextColor(color.secondaryTextColor)
+        songTotalTime?.setTextColor(color.secondaryTextColor)
         volumeFragment?.setTintableColor(color.primaryTextColor)
 
         lastPlaybackControlsColor = color.secondaryTextColor
@@ -141,39 +65,19 @@ class ColorPlaybackControlsFragment :
         updatePrevNextColor()
     }
 
-    private fun setUpPlayPauseFab() {
-        TintHelper.setTintAuto(binding.playPauseButton, Color.WHITE, true)
-        TintHelper.setTintAuto(binding.playPauseButton, Color.BLACK, false)
-        binding.playPauseButton.setOnClickListener {
-            if (MusicPlayerRemote.isPlaying) {
-                MusicPlayerRemote.pauseSong()
-            } else {
-                MusicPlayerRemote.resumePlaying()
-            }
-            it.showBounceAnimation()
+    public override fun show() {
+        playPauseButton?.let { button ->
+            button.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .rotation(360f)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
         }
     }
 
-    private fun updatePlayPauseDrawableState() {
-        binding.playPauseButton.setImageResource(
-            when {
-                MusicPlayerRemote.isPlaying -> R.drawable.ic_pause
-                else -> R.drawable.ic_play_arrow
-            }
-        )
-    }
-
-    public override fun show() {
-        binding.playPauseButton.animate()
-            .scaleX(1f)
-            .scaleY(1f)
-            .rotation(360f)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
-    }
-
     public override fun hide() {
-        binding.playPauseButton.apply {
+        playPauseButton?.apply {
             scaleX = 0f
             scaleY = 0f
             rotation = 0f
@@ -181,13 +85,13 @@ class ColorPlaybackControlsFragment :
     }
 
     fun createRevealAnimator(view: View): Animator {
+        val button = playPauseButton!!
         val location = IntArray(2)
-        binding.playPauseButton.getLocationOnScreen(location)
-        val x = (location[0] + binding.playPauseButton.measuredWidth / 2)
-        val y = (location[1] + binding.playPauseButton.measuredHeight / 2)
+        button.getLocationOnScreen(location)
+        val x = location[0] + button.measuredWidth / 2
+        val y = location[1] + button.measuredHeight / 2
         val endRadius = sqrt((x * x + y * y).toFloat())
-        val startRadius =
-            binding.playPauseButton.measuredWidth.coerceAtMost(binding.playPauseButton.measuredHeight)
+        val startRadius = button.measuredWidth.coerceAtMost(button.measuredHeight)
         return ViewAnimationUtils.createCircularReveal(
             view, x, y, startRadius.toFloat(),
             endRadius
@@ -195,11 +99,5 @@ class ColorPlaybackControlsFragment :
             duration = AppMotion.duration(300)
             interpolator = AppMotion.interpolator()
         }
-
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 }

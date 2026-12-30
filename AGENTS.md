@@ -49,10 +49,14 @@ Fichero hermano de la explicación al usuario: aquí va solo lo necesario para t
 2. **Toggle global "Disable animations"** (Ajustes → Look and feel, clave `disable_animations`):
    funciona en todas las variantes vía `AppMotion` (duraciones a 0, navegación sin animación, transformer de portada retirado). Cobertura parcial conocida: ver §8.
 3. **Iconos** (`src/nightly/res/drawable/`): `ic_play_arrow` con desplazamiento óptico +1, `ic_person_flat` simplificado (sin ojos/boca), `ic_skip_next/previous/share` con `autoMirrored`. Son overrides de recurso: editar el original en `main` **no** cambia nightly y viceversa.
-4. **Tema Material 3**: en nightly, `DynamicColors` en `App.onCreate`, temas `Theme.RetroMusic.MD3` forzados en `AbsThemeActivity.updateTheme()`, sin acento ATE por wallpaper ni fuente custom. Ojo a la deuda de §8 (acento heredado en `accentColor()` y estilo MD3_Black).
-5. **Sin `layout-land`**: las 20 variantes están duplicadas en `src/debug/res/layout-land` y `src/release/res/layout-land`; **nightly no las incluye** (cae a portrait en horizontal). Si editas un layout land, edita **ambas** copias o se desincronizan.
+4. **Tema Material 3**: en nightly, `DynamicColors` en `App.onCreate`, temas `Theme.RetroMusic.MD3` forzados en `AbsThemeActivity.updateTheme()`, sin acento ATE por wallpaper ni fuente custom. El acento heredado se resolvió en `Context.accentColor()` (en nightly lee `?attr/colorPrimary`) y `Theme.RetroMusic.MD3.Black` vive en `values/` + `values-night/`.
+5. **Sin `layout-land` en nightly**: las 20 variantes viven en una única copia `app/src/land/res/layout-land`, añadida a los sourceSets `debug` y `release` por `res.srcDirs` en `app/build.gradle`; **nightly no las incluye** (cae a portrait en horizontal).
 6. **`minSdkVersion 26`** vía `src/nightly/AndroidManifest.xml` (un `buildType` no admite `minSdk`; no convertir a flavor sin actualizar workflows y CI).
 7. **Panel multimedia del sistema**: los CustomAction de la MediaSession van en orden [shuffle, close] (el sistema pinta el primero a la izquierda y el último a la derecha). Repetir ya no se expone ahí (sigue en la app); cerrar = `MusicService.quit()` vía `CLOSE_PLAYER` en `MediaSessionCallback`.
+8. **Controles y layouts compartidos (fases 2–3)**: los 16 fragmentos de controles de los temas extienden `fragments/base/StandardPlayerControlsFragment.kt`, que resuelve las vistas por IDs comunes (`progressSlider`/`seekBar`, `playPauseButton`, `shuffleButton`, `repeatButton`, `nextButton`, `previousButton`, `songCurrentProgress`, `songTotalTime`, `title`, `text`, `songInfo`, `volumeFragmentContainer`) y concentra `setUpTitleViews`, `setUpPlayPause`, `updatePlayPauseDrawableState`, `updateSong` y los callbacks de servicio. Cada tema solo aporta color, iconos, show/hide y extras (Full: favorito/menú). NO volver a meter ViewBinding en estos fragmentos.
+   - `res/layout/view_player_progress.xml`: fila de progreso compartida (`songCurrentProgress`, `progressSlider`, `songTotalTime`) incluida con `<include android:id="@+id/progressContainer">` en 10 layouts (adaptive, blur, color, full, lockscreen, material, md3, normal, peek, plain). Ojo: las constraints externas que apuntaban a `@id/progressSlider` ahora apuntan a `@id/progressContainer`.
+   - `res/layout/media_button.xml`: include de la fila de 5 botones usado por card/cardblur.
+   - `values/styles_player.xml` → `Widget.Retro.PlayerControlButton` (width/height wrap, background `?attr/roundSelector`, padding 16dp, scaleType fitCenter) aplicado a 48 botones repeat/prev/next/shuffle en 13 layouts.
 
 ## 5. Decisiones ya tomadas en este fork (no reabrir sin motivo)
 
@@ -63,6 +67,7 @@ Fichero hermano de la explicación al usuario: aquí va solo lo necesario para t
 - **Capturas en WebP** (q85, −82 %): `screenshots/` y `fastlane/.../phoneScreenshots/` son `.webp`, README actualizado. Play Store vía fastlane supply exige JPEG/PNG: si se publica ahí, reconvertir esa carpeta.
 - **Accesibilidad**: `contentDescription` en 118 botones solo-icono (31 layouts) reutilizando strings existentes. Al añadir botones nuevos, incluir siempre `android:contentDescription="@string/…"`.
 - **CI modernizada**: actions v4 (`checkout`, `setup-java`, `gradle/actions/setup-gradle`, `upload-artifact`), dispara en `main/master/dev` + PR + dispatch. SDK 33 instalado explícitamente en el runner.
+- **Rendimiento (aprobado e implementado):** sin extracción de paleta en adaptadores de lista; caché compartida de portada+paleta en widgets (`WidgetArtworkCache`) con debounce por estado; historial/playcount Room en el servicio con transacción (`recordSongPlay`); `DiskCacheStrategy` de canciones se queda en `NONE` por decisión del usuario.
 
 ## 6. Arquitectura (mapa rápido)
 
@@ -71,8 +76,10 @@ Fichero hermano de la explicación al usuario: aquí va solo lo necesario para t
 - `MusicService`: cola, `PlaybackManager` → `MultiPlayer` / `CrossFadePlayer` (crossfade de audio con `AudioFader`, respeta la escala de animación del sistema), `MediaSessionCompat` + `MediaSessionCallback`.
 - Notificación: `PlayingNotificationImpl24` (MediaStyle, **default**) vs `PlayingNotificationClassic` (RemoteViews, preferencia `classicNotification=false`). Índices de acciones en Impl24: 0=favorito, 2=play/pause — no reordenar sin tocar `mActions`.
 - Datos: Room `playlist.db` v24 (`RetroDatabase`, migración 23→24 en `RoomMigrations.kt`), DAOs Room con `@Upsert` (requiere Room ≥2.5), repos en capas `Repository → RoomRepository/SongRepository/…`.
-- Portadas: `glide/RetroGlideExtension` — canciones con `DiskCacheStrategy.NONE`, `getSongModel()` = Uri de MediaStore o `AudioFileCover` si `isIgnoreMediaStoreArtwork`. Paleta vía `RetroMusicColoredTarget` (async) — en listas se paga por bind (deuda §8).
-- Temas de reproducción: 16 pantallas en `fragments/player/*` sobre `AbsPlayerControlsFragment`; la portada común vive en `PlayerAlbumCoverFragment` (+ `AlbumCoverPagerAdapter`).
+- Portadas: `glide/RetroGlideExtension` — canciones con `DiskCacheStrategy.NONE` (decisión explícita del usuario: no cambiar a RESOURCE), `getSongModel()` = Uri de MediaStore o `AudioFileCover` si `isIgnoreMediaStoreArtwork`. La extracción de paleta (`asBitmapPalette`/`RetroMusicColoredTarget`) quedó **fuera de las listas** (Song/Album/HorizontalAlbum/Artist/Genre usan carga simple); solo se calcula en reproductor/detalle/notificación.
+- Reproducción y estadísticas: `MusicService` escribe historial+playcount de Room en una transacción (`Repository.recordSongPlay(song, pauseHistory)`, `RealRoomRepository` con `database.withTransaction`); `AbsMusicServiceActivity` ya no escribe (se duplicaba por activity). Los stores legacy `HistoryStore`/`SongPlayCountStore` siguen usándose para top/recientes.
+- Widgets: `appwidgets/WidgetArtworkCache` decodifica portada+paleta UNA vez por canción (384 px, clave `song.id:dateModified`) y la comparten Big/Card/Circle/Classic/MD3/Small; `BaseAppWidget.notifyChange` omite rebuilds si `song.id:dateModified:isPlaying` no cambió (los cambios de favorito siempre pasan).
+- Temas de reproducción: 16 pantallas en `fragments/player/*`. Los controles son subclases finas de `StandardPlayerControlsFragment` (fase 2); `GradientPlayerFragment` sigue gestionando sus controles inline con `fragment_gradient_controls` (pendiente fase 4). La portada común vive en `PlayerAlbumCoverFragment` (+ `AlbumCoverPagerAdapter`).
 - Sin tests en el repo (ni `test` ni `androidTest`): la red de seguridad es compilar en Actions por capas (resources → Kotlin → lint → R8).
 
 ## 7. CI y publicación a GitHub
@@ -84,18 +91,20 @@ Fichero hermano de la explicación al usuario: aquí va solo lo necesario para t
 - El repo se creó **privado**; hacerlo público requiere hacerlo a mano en Settings → Danger Zone (el PAT da 403 en `PATCH visibility`). Comprobar visibilidad antes de asumirla.
 - **Token en el chat** (el PAT usado para crear el repo/pushear quedó en el historial): rotarlo tras acabar; nunca commitearlo ni pegarlo en ficheros del repo. Para pushear va en la URL `https://tnetis:<TOKEN>@github.com/tnetis/metroo.git` solo en el comando (no persistir en `.git/config`); el formato `x-access-token:` falló una vez, `tnetis:` funcionó.
 
-## 8. Deuda conocida (problemas reales ya diagnosticados)
+## 8. Deuda conocida (actualizada)
 
-1. **Crash potencial MD3_Black en API 26–30 / día:** `Theme.RetroMusic.MD3.Black` solo existe en `values-v31`/`values-night-v31`; nightly lo aplica con modo `BLACK`. Fix: definirlo en `values/` + variante en `values-night/`.
-2. **Acento ATE residual en nightly:** `Context.accentColor()` y ~15 llamantes directos siguen en `ThemeStore.accentColor()` (morado heredado) contra el fondo dinámico M3. Fix: rama nightly en `accentColor()` → `?attr/colorPrimary`, y migrar llamantes directos.
-3. **Toggle de animaciones incompleto:** `itemAnimator` (Default/Draggable) en listas sigue animando; animadores sin pasar por `AppMotion`: reveal circular (300 ms), progreso TinyPlayer (1500 ms), offset de letras, splash AVD. Fix: `itemAnimator=null` si toggle activo + rutear esos sitios.
-4. **Nightly en horizontal:** layouts portrait pueden recortar controles (player sin scroll). Fix: rescatar `layout-land` mínimo (player/lockscreen/drive) en `src/nightly/res` o scroll en portrait.
-5. **Rendimiento nightly:** deriva de `debug` (sin minificar) y portadas sin caché de disco → tirones en scroll y al cambiar de canción (confirmado en dispositivo). Fix: `initWith release` y/o `DiskCacheStrategy.RESOURCE` para canciones.
-6. **Motion inconsistente:** sitios no convertidos conservan duración original frente a los ×1,17 de nightly.
-7. **`AppMotion` lee `Settings.Global` en cada llamada** (IPC repetido). Fix: cachear con `ContentObserver` o leer al crear la activity.
-8. **Migración de idioma:** con `es` guardado de versiones previas, el selector queda en blanco (fallback a EN correcto). Fix: sanear `languageCode` no-autor/no-en → `auto` en `updateLocale()`.
-9. **Iconos nightly parciales:** el desplazamiento óptico no está en `ic_play_arrow_white_*` (notificación) y `ic_person_flat` sin facciones se ve raro en grande.
-10. **Lint:** base sana = 0 errores / ~525 warnings (`abortOnError` activo). `MissingTranslation`, `ImpliedQuantity`, `Instantiatable`, `MissingQuantity` están degradados a warning en `app/build.gradle` — no quitar esa línea sin revisar.
+Corregidos y verificados en CI: crash potencial MD3_Black (estilos en `values/`+`values-night/`), acento ATE residual en nightly (`accentColor()`), nightly optimizado (`initWith release`), motion consistente vía `AppMotion`, lint con baseline (`app/lint-baseline.xml`, solo fallan issues nuevos), duplicación de `layout-land` (`src/land/res`).
+
+Pendiente:
+1. **Toggle de animaciones incompleto:** `itemAnimator` (Default/Draggable) en RecyclerView de listas sigue animando con el toggle activo; quedan animadores sin rutar por `AppMotion` (p. ej. splash AVD). Fix: `itemAnimator = null` si `PreferenceUtil.disableAnimations` y revisar el resto.
+2. **Nightly en horizontal:** sin `layout-land`, el player portrait puede recortar controles en horizontal. Fix: rescatar layouts land mínimos en `src/nightly/res` o hacer scrollable el player portrait.
+3. **`AppMotion` lee `Settings.Global.ANIMATOR_DURATION_SCALE` en cada llamada** (IPC repetido). Fix: cachear con `ContentObserver` o leer una vez por activity.
+4. **Migración de idioma:** con `es` guardado de versiones previas el selector queda en blanco (fallback a EN correcto). Fix: sanear `languageCode` no-`auto`/no-`en` → `auto` en `updateLocale()`.
+5. **Iconos nightly parciales:** el desplazamiento óptico no está en `ic_play_arrow_white_*` (notificación) y `ic_person_flat` sin facciones se ve raro en grande.
+6. **Fase 4 de temas pendiente:** llevar `GradientPlayerFragment` (controles inline) a `StandardPlayerControlsFragment`; unificar los layouts con SeekBar (fit, flat, card, cardblur, classic) que no usan `view_player_progress`; reducir los ~35 layouts de reproductor a plantillas y borrar recursos duplicados (`ic_*_white_32/48/64dp`, etc.).
+7. **Bug menor en `SongAdapter`:** `holder.text2?.text = getSongText(song)` usa el artista en vez de `getSongText2` (álbum); `getSongText2` no se usa.
+8. **Rendimiento restante:** temas blur (`BlurTransformation` en CPU), `getSongInfo` lee metadatos con jaudiotagger en `updateSongInfo` cuando el toggle de info está activo.
+9. **Lint:** baseline de 530 issues; `MissingTranslation`, `ImpliedQuantity`, `Instantiatable`, `MissingQuantity` siguen degradados a warning en `app/build.gradle` — no tocar sin revisar. Si se cambia el baseline a propósito, el primer run de lint falla con "Aborting build since new baseline file was created": descargar el artefacto `lint-baseline` y commitearlo.
 
 ## 9. Flujo de trabajo en esta PC (.git no escribible aquí)
 

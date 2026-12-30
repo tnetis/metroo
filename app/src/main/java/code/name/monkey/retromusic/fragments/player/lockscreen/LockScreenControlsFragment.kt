@@ -14,165 +14,86 @@
  */
 package code.name.monkey.retromusic.fragments.player.lockscreen
 
-import android.os.Bundle
-import android.view.View
 import android.view.animation.DecelerateInterpolator
-import android.widget.ImageButton
-import android.widget.TextView
 import code.name.monkey.appthemehelper.util.ATHUtil
 import code.name.monkey.appthemehelper.util.ColorUtil
 import code.name.monkey.appthemehelper.util.MaterialValueHelper
 import code.name.monkey.appthemehelper.util.TintHelper
 import code.name.monkey.retromusic.R
-import code.name.monkey.retromusic.databinding.FragmentLockScreenPlaybackControlsBinding
 import code.name.monkey.retromusic.extensions.applyColor
 import code.name.monkey.retromusic.extensions.ripAlpha
 import code.name.monkey.retromusic.extensions.textColorSecondary
-import code.name.monkey.retromusic.fragments.base.AbsPlayerControlsFragment
-import code.name.monkey.retromusic.helper.MusicPlayerRemote
-import code.name.monkey.retromusic.helper.PlayPauseButtonOnClickHandler
+import code.name.monkey.retromusic.fragments.base.StandardPlayerControlsFragment
+import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
-import com.google.android.material.slider.Slider
 
-/**
- * @author Hemanth S (h4h13).
- */
 class LockScreenControlsFragment :
-    AbsPlayerControlsFragment(R.layout.fragment_lock_screen_playback_controls) {
+    StandardPlayerControlsFragment(R.layout.fragment_lock_screen_playback_controls) {
 
-    private var _binding: FragmentLockScreenPlaybackControlsBinding? = null
-    private val binding get() = _binding!!
+    override val selectText: Boolean = false
+    override val linkTitleToAlbum: Boolean = false
+    override val linkTextToArtist: Boolean = false
 
-    override val progressSlider: Slider
-        get() = binding.progressSlider
-
-    override val shuffleButton: ImageButton
-        get() = binding.shuffleButton
-
-    override val repeatButton: ImageButton
-        get() = binding.repeatButton
-
-    override val nextButton: ImageButton
-        get() = binding.nextButton
-
-    override val previousButton: ImageButton
-        get() = binding.previousButton
-
-    override val songTotalTime: TextView
-        get() = binding.songTotalTime
-
-    override val songCurrentProgress: TextView
-        get() = binding.songCurrentProgress
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        _binding = FragmentLockScreenPlaybackControlsBinding.bind(view)
-        setUpPlayPauseFab()
-        binding.title.isSelected = true
-    }
-
-    private fun updateSong() {
-        val song = MusicPlayerRemote.currentSong
-        binding.title.text = song.title
-        binding.text.text = String.format("%s - %s", song.artistName, song.albumName)
-    }
-
-    override fun onServiceConnected() {
-        updatePlayPauseDrawableState()
-        updateRepeatState()
-        updateShuffleState()
-        updateSong()
-    }
-
-    override fun onPlayingMetaChanged() {
-        super.onPlayingMetaChanged()
-        updateSong()
-    }
-
-    override fun onPlayStateChanged() {
-        updatePlayPauseDrawableState()
-    }
-
-    override fun onRepeatModeChanged() {
-        updateRepeatState()
-    }
-
-    override fun onShuffleModeChanged() {
-        updateShuffleState()
-    }
+    override fun subtitleFor(song: Song): String =
+        String.format("%s - %s", song.artistName, song.albumName)
 
     override fun setColor(color: MediaNotificationProcessor) {
-        val context = context ?: return
+        val ctx = context ?: return
 
-        val colorBg = ATHUtil.resolveColor(context, android.R.attr.colorBackground)
+        val colorBg = ATHUtil.resolveColor(ctx, android.R.attr.colorBackground)
         if (ColorUtil.isColorLight(colorBg)) {
-            lastPlaybackControlsColor =
-                MaterialValueHelper.getSecondaryTextColor(context, true)
+            lastPlaybackControlsColor = MaterialValueHelper.getSecondaryTextColor(ctx, true)
             lastDisabledPlaybackControlsColor =
-                MaterialValueHelper.getSecondaryDisabledTextColor(context, true)
+                MaterialValueHelper.getSecondaryDisabledTextColor(ctx, true)
         } else {
-            lastPlaybackControlsColor =
-                MaterialValueHelper.getPrimaryTextColor(context, false)
+            lastPlaybackControlsColor = MaterialValueHelper.getPrimaryTextColor(ctx, false)
             lastDisabledPlaybackControlsColor =
-                MaterialValueHelper.getPrimaryDisabledTextColor(context, false)
+                MaterialValueHelper.getPrimaryDisabledTextColor(ctx, false)
         }
 
-        val colorFinal = if (PreferenceUtil.isAdaptiveColor) {
+        val colorFinal = (if (PreferenceUtil.isAdaptiveColor) {
             color.primaryTextColor
         } else {
             textColorSecondary()
-        }.ripAlpha()
+        }).ripAlpha()
 
         volumeFragment?.setTintable(colorFinal)
-        binding.progressSlider.applyColor(colorFinal)
+        progressSlider?.applyColor(colorFinal)
 
         updateRepeatState()
         updateShuffleState()
         updatePrevNextColor()
 
         val isDark = ColorUtil.isColorLight(colorFinal)
-        binding.text.setTextColor(colorFinal)
+        textView?.setTextColor(colorFinal)
 
-        TintHelper.setTintAuto(
-            binding.playPauseButton,
-            MaterialValueHelper.getPrimaryTextColor(context, isDark),
-            false
-        )
-        TintHelper.setTintAuto(binding.playPauseButton, colorFinal, true)
-    }
-
-    private fun setUpPlayPauseFab() {
-        binding.playPauseButton.setOnClickListener(PlayPauseButtonOnClickHandler())
-    }
-
-    private fun updatePlayPauseDrawableState() {
-        if (MusicPlayerRemote.isPlaying) {
-            binding.playPauseButton.setImageResource(R.drawable.ic_pause)
-        } else {
-            binding.playPauseButton.setImageResource(R.drawable.ic_play_arrow_white_32dp)
+        playPauseButton?.let { button ->
+            TintHelper.setTintAuto(
+                button,
+                MaterialValueHelper.getPrimaryTextColor(ctx, isDark),
+                false
+            )
+            TintHelper.setTintAuto(button, colorFinal, true)
         }
     }
 
     public override fun show() {
-        binding.playPauseButton.animate()
-            .scaleX(1f)
-            .scaleY(1f)
-            .rotation(360f)
-            .setInterpolator(DecelerateInterpolator())
-            .start()
+        playPauseButton?.let { button ->
+            button.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .rotation(360f)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
     }
 
     public override fun hide() {
-        binding.playPauseButton.apply {
+        playPauseButton?.apply {
             scaleX = 0f
             scaleY = 0f
             rotation = 0f
         }
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
     }
 }
