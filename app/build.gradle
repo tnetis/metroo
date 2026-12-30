@@ -37,6 +37,8 @@ android {
             initWith debug
             applicationIdSuffix ".nightly"
             versionNameSuffix " nightly"
+            // Library module (:appthemehelper) only has debug/release variants
+            matchingFallbacks = ['debug']
         }
     }
 
