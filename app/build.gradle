@@ -1,5 +1,6 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
+apply plugin: "androidx.navigation.safeargs.kotlin"
 apply plugin: 'kotlin-parcelize'
 apply plugin: 'com.google.devtools.ksp'
 
@@ -82,6 +83,10 @@ dependencies {
     implementation "androidx.core:core-ktx:$core_version"
     implementation 'androidx.palette:palette-ktx:1.0.0'
 
+    // androidx.media (MediaBrowser/MediaSession compat) is used heavily by the
+    // music service; previously it only arrived transitively via mediarouter.
+    implementation 'androidx.media:media:1.6.0'
+
     implementation "androidx.navigation:navigation-runtime-ktx:$navigation_version"
     implementation "androidx.navigation:navigation-fragment-ktx:$navigation_version"
     implementation "androidx.navigation:navigation-ui-ktx:$navigation_version"
@@ -127,6 +132,7 @@ dependencies {
     implementation "dev.chrisbanes.insetter:insetter:0.6.1"
 
     implementation 'com.github.Adonai:jaudiotagger:2.3.15'
+    implementation 'com.r0adkll:slidableactivity:2.1.0'
     implementation 'com.heinrichreimersoftware:material-intro:2.0.0'
     implementation 'com.github.dhaval2404:imagepicker:2.1'
     implementation 'me.zhanghai.android.fastscroll:library:1.2.0'
