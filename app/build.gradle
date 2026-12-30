@@ -20,7 +20,6 @@ android {
         // Only ship English resources; other locales are stripped from the APK/AAB
         resourceConfigurations += ['en']
 
-        multiDexEnabled true
     }
     buildTypes {
         release {
