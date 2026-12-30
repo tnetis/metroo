@@ -46,7 +46,7 @@ object RetroGlideExtension {
     private const val DEFAULT_ERROR_IMAGE_BANNER = R.drawable.material_design_default
 
     private val DEFAULT_DISK_CACHE_STRATEGY_ARTIST = DiskCacheStrategy.RESOURCE
-    private val DEFAULT_DISK_CACHE_STRATEGY = DiskCacheStrategy.RESOURCE
+    private val DEFAULT_DISK_CACHE_STRATEGY = DiskCacheStrategy.NONE
 
     private const val DEFAULT_ANIMATION = android.R.anim.fade_in
 
