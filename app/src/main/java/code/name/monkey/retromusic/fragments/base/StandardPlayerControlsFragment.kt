@@ -33,11 +33,11 @@ abstract class StandardPlayerControlsFragment(@LayoutRes layout: Int) :
     protected var controlsView: View? = null
         private set
 
-    override val shuffleButton: ImageButton
-        get() = controlsView!!.findViewById(R.id.shuffleButton)
+    override val shuffleButton: ImageButton?
+        get() = controlsView?.findViewById(R.id.shuffleButton)
 
-    override val repeatButton: ImageButton
-        get() = controlsView!!.findViewById(R.id.repeatButton)
+    override val repeatButton: ImageButton?
+        get() = controlsView?.findViewById(R.id.repeatButton)
 
     override val nextButton: ImageButton?
         get() = controlsView?.findViewById(R.id.nextButton)

@@ -95,7 +95,7 @@ private val dataModule = module {
     } bind PlaylistRepository::class
 
     single {
-        RealTopPlayedRepository(get(), get(), get(), get())
+        RealTopPlayedRepository(get(), get(), get(), get(), get())
     } bind TopPlayedRepository::class
 
     single {

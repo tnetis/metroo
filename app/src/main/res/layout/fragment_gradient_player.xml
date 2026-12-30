@@ -38,9 +38,9 @@
             app:layout_constraintStart_toStartOf="@id/playerAlbumCoverFragment"
             app:layout_constraintTop_toTopOf="@id/playerAlbumCoverFragment" />
 
-        <include
+        <androidx.fragment.app.FragmentContainerView
             android:id="@+id/playbackControlsFragment"
-            layout="@layout/fragment_gradient_controls"
+            android:name="code.name.monkey.retromusic.fragments.player.gradient.GradientPlaybackControlsFragment"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             app:layout_constrainedHeight="true"

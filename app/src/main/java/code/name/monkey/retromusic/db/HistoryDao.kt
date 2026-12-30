@@ -32,6 +32,15 @@ interface HistoryDao {
     @Query("SELECT * FROM HistoryEntity ORDER BY time_played DESC LIMIT $HISTORY_LIMIT")
     fun historySongs(): List<HistoryEntity>
 
+    @Query("SELECT * FROM HistoryEntity WHERE time_played >= :cutoff ORDER BY time_played DESC LIMIT $HISTORY_LIMIT")
+    fun historySongsSince(cutoff: Long): List<HistoryEntity>
+
+    @Query("SELECT * FROM HistoryEntity WHERE time_played < :cutoff ORDER BY time_played ASC")
+    fun historySongsBefore(cutoff: Long): List<HistoryEntity>
+
+    @Query("DELETE FROM HistoryEntity WHERE id NOT IN (SELECT id FROM HistoryEntity ORDER BY time_played DESC LIMIT $HISTORY_LIMIT)")
+    fun trimHistory()
+
     @Query("SELECT * FROM HistoryEntity ORDER BY time_played DESC LIMIT $HISTORY_LIMIT")
     fun observableHistorySongs(): LiveData<List<HistoryEntity>>
 

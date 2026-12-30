@@ -62,9 +62,7 @@ import code.name.monkey.retromusic.helper.ShuffleHelper.makeShuffleList
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.model.Song.Companion.emptySong
 import code.name.monkey.retromusic.model.smartplaylist.AbsSmartPlaylist
-import code.name.monkey.retromusic.providers.HistoryStore
 import code.name.monkey.retromusic.providers.MusicPlaybackQueueStore
-import code.name.monkey.retromusic.providers.SongPlayCountStore
 import code.name.monkey.retromusic.service.notification.PlayingNotification
 import code.name.monkey.retromusic.service.notification.PlayingNotificationClassic
 import code.name.monkey.retromusic.service.notification.PlayingNotificationImpl24
@@ -235,7 +233,6 @@ class MusicService : MediaBrowserServiceCompat(),
 
     @JvmField
     var shuffleMode = 0
-    private val songPlayCountHelper = SongPlayCountHelper()
 
     private val bluetoothReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -1105,7 +1102,6 @@ class MusicService : MediaBrowserServiceCompat(),
                 if (!isPlaying && songProgressMillis > 0) {
                     savePositionInTrack()
                 }
-                songPlayCountHelper.notifyPlayStateChanged(isPlaying)
                 playingNotification?.setPlaying(isPlaying)
                 startForegroundOrNotify()
             }
@@ -1131,14 +1127,8 @@ class MusicService : MediaBrowserServiceCompat(),
                 savePositionInTrack()
                 serviceScope.launch(IO) {
                     val currentSong = currentSong
-                    // Single write point for playback stats (previously done per bound activity)
+                    // Single Room write point for history + play count
                     get<Repository>(Repository::class.java).recordSongPlay(currentSong, pauseHistory)
-                    HistoryStore.getInstance(this@MusicService).addSongId(currentSong.id)
-                    if (songPlayCountHelper.shouldBumpPlayCount()) {
-                        SongPlayCountStore.getInstance(this@MusicService)
-                            .bumpPlayCount(songPlayCountHelper.song.id)
-                    }
-                    songPlayCountHelper.notifySongChanged(currentSong)
                     storage.saveSong(currentSong)
                 }
             }

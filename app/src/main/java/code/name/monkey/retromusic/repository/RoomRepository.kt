@@ -147,6 +147,7 @@ class RealRoomRepository(
                 ?.apply { playCount += 1 }
                 ?: currentSong.toPlayCount()
             playCountDao.upsertSongInPlayCount(playCount)
+            historyDao.trimHistory()
         }
     }
 

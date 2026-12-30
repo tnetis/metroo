@@ -3,8 +3,8 @@
  *
  * Licensed under the GNU General Public License v3
  *
- * This is free software: you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by
+ * This is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
  *
  * This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
@@ -18,61 +18,45 @@ import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.PorterDuff
-import android.graphics.drawable.AnimatedVectorDrawable
 import android.os.Bundle
 import android.view.View
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.PopupMenu
 import androidx.appcompat.widget.Toolbar
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.fragment.app.commit
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import code.name.monkey.appthemehelper.util.ColorUtil
-import code.name.monkey.appthemehelper.util.VersionUtils
-import code.name.monkey.retromusic.extensions.*
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.adapter.song.PlayingQueueAdapter
 import code.name.monkey.retromusic.databinding.FragmentGradientPlayerBinding
-import code.name.monkey.retromusic.extensions.*
-import code.name.monkey.retromusic.fragments.MusicSeekSkipTouchListener
+import code.name.monkey.retromusic.extensions.drawAboveSystemBars
+import code.name.monkey.retromusic.extensions.getFragment
+import code.name.monkey.retromusic.extensions.getBottomInsets
+import code.name.monkey.retromusic.extensions.ripAlpha
+import code.name.monkey.retromusic.extensions.whichFragment
 import code.name.monkey.retromusic.fragments.base.AbsPlayerFragment
-import code.name.monkey.retromusic.fragments.base.goToAlbum
-import code.name.monkey.retromusic.fragments.base.goToArtist
-import code.name.monkey.retromusic.fragments.other.VolumeFragment
 import code.name.monkey.retromusic.fragments.player.CoverLyricsFragment
 import code.name.monkey.retromusic.helper.MusicPlayerRemote
-import code.name.monkey.retromusic.helper.MusicProgressViewUpdateHelper
-import code.name.monkey.retromusic.helper.PlayPauseButtonOnClickHandler
 import code.name.monkey.retromusic.service.MusicService
-import code.name.monkey.retromusic.util.MusicUtil
-import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.*
-import com.google.android.material.slider.Slider
 import com.h6ah4i.android.widget.advrecyclerview.animator.DraggableItemAnimator
 import com.h6ah4i.android.widget.advrecyclerview.draggable.RecyclerViewDragDropManager
 import com.h6ah4i.android.widget.advrecyclerview.swipeable.RecyclerViewSwipeManager
 import com.h6ah4i.android.widget.advrecyclerview.touchguard.RecyclerViewTouchActionGuardManager
 import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_player),
-    MusicProgressViewUpdateHelper.Callback,
-    View.OnLayoutChangeListener, PopupMenu.OnMenuItemClickListener {
+    View.OnLayoutChangeListener {
     private var lastColor: Int = 0
     private var lastPlaybackControlsColor: Int = 0
     private var lastDisabledPlaybackControlsColor: Int = 0
-    private lateinit var progressViewUpdateHelper: MusicProgressViewUpdateHelper
-    private var volumeFragment: VolumeFragment? = null
+    private lateinit var controlsFragment: GradientPlaybackControlsFragment
     private lateinit var wrappedAdapter: RecyclerView.Adapter<*>
     private var recyclerViewDragDropManager: RecyclerViewDragDropManager? = null
     private var recyclerViewSwipeManager: RecyclerViewSwipeManager? = null
@@ -127,23 +111,6 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
         }
     }
 
-    private fun setupFavourite() {
-        binding.playbackControlsFragment.songFavourite.setOnClickListener {
-            toggleFavorite(MusicPlayerRemote.currentSong)
-        }
-    }
-
-    private fun setupMenu() {
-        binding.playbackControlsFragment.playerMenu.setOnClickListener {
-            val popupMenu = PopupMenu(requireContext(), it)
-            popupMenu.setOnMenuItemClickListener(this)
-            popupMenu.inflate(R.menu.menu_player)
-            popupMenu.menu.findItem(R.id.action_toggle_favorite).isVisible = false
-            popupMenu.menu.findItem(R.id.action_toggle_lyrics).isChecked = PreferenceUtil.showLyrics
-            popupMenu.show()
-        }
-    }
-
     private fun setupPanel() {
         if (!binding.colorBackground.isLaidOut || binding.colorBackground.isLayoutRequested) {
             binding.colorBackground.addOnLayoutChangeListener(this)
@@ -151,27 +118,15 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        progressViewUpdateHelper = MusicProgressViewUpdateHelper(this)
-    }
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentGradientPlayerBinding.bind(view)
-        hideVolumeIfAvailable()
-        setUpMusicControllers()
+        controlsFragment = whichFragment(R.id.playbackControlsFragment)
+        setUpShuffleButton()
+        setUpRepeatButton()
         setupPanel()
         setupRecyclerView()
         setupSheet()
-        setupMenu()
-        setupFavourite()
-        binding.playbackControlsFragment.title.setOnClickListener {
-            goToAlbum(requireActivity())
-        }
-        binding.playbackControlsFragment.text.setOnClickListener {
-            goToArtist(requireActivity())
-        }
         ViewCompat.setOnApplyWindowInsetsListener(
             (binding.container)
         ) { v: View, insets: WindowInsetsCompat ->
@@ -179,7 +134,7 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
             v.updatePadding(bottom = navBarHeight)
             insets
         }
-        binding.playbackControlsFragment.root.drawAboveSystemBars()
+        binding.playbackControlsFragment.drawAboveSystemBars()
         requireActivity().onBackPressedDispatcher.addCallback(
             viewLifecycleOwner,
             onBackPressedCallback
@@ -200,15 +155,9 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
         return from(binding.playerQueueSheet)
     }
 
-    override fun onResume() {
-        super.onResume()
-        progressViewUpdateHelper.start()
-    }
-
     override fun onPause() {
         super.onPause()
         recyclerViewDragDropManager?.cancelDrag()
-        progressViewUpdateHelper.stop()
     }
 
     override fun playerToolbar(): Toolbar? {
@@ -238,45 +187,12 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
         lastPlaybackControlsColor = color.primaryTextColor
         lastDisabledPlaybackControlsColor = ColorUtil.withAlpha(color.primaryTextColor, 0.3f)
 
-        binding.playbackControlsFragment.title.setTextColor(lastPlaybackControlsColor)
-        binding.playbackControlsFragment.text.setTextColor(lastDisabledPlaybackControlsColor)
-        binding.playbackControlsFragment.playPauseButton.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
-        binding.playbackControlsFragment.nextButton.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
-        binding.playbackControlsFragment.previousButton.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
-        binding.playbackControlsFragment.songFavourite.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
         binding.queueIcon.setColorFilter(lastPlaybackControlsColor, PorterDuff.Mode.SRC_IN)
-        binding.playbackControlsFragment.playerMenu.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
-        binding.playbackControlsFragment.songCurrentProgress.setTextColor(
-            lastDisabledPlaybackControlsColor
-        )
-        binding.playbackControlsFragment.songTotalTime.setTextColor(
-            lastDisabledPlaybackControlsColor
-        )
         binding.nextSong.setTextColor(lastPlaybackControlsColor)
-        binding.playbackControlsFragment.songInfo.setTextColor(lastDisabledPlaybackControlsColor)
-
-        volumeFragment?.setTintableColor(lastPlaybackControlsColor.ripAlpha())
-
-        binding.playbackControlsFragment.progressSlider.applyColor(lastPlaybackControlsColor.ripAlpha())
 
         updateRepeatState()
         updateShuffleState()
-        updatePrevNextColor()
+        controlsFragment.setColor(color)
         binding.coverLyrics.getFragment<CoverLyricsFragment>().setColors(color)
     }
 
@@ -284,49 +200,10 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
         toggleFavorite(MusicPlayerRemote.currentSong)
     }
 
-    private fun updateIsFavoriteIcon(animate: Boolean = false) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            val isFavorite: Boolean =
-                libraryViewModel.isSongFavorite(MusicPlayerRemote.currentSong.id)
-            withContext(Dispatchers.Main) {
-                val icon = if (animate && VersionUtils.hasMarshmallow()) {
-                    if (isFavorite) R.drawable.avd_favorite else R.drawable.avd_unfavorite
-                } else {
-                    if (isFavorite) R.drawable.ic_favorite else R.drawable.ic_favorite_border
-                }
-                binding.playbackControlsFragment.songFavourite.apply {
-                    setImageResource(icon)
-                    drawable.also {
-                        if (it is AnimatedVectorDrawable) {
-                            it.start()
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private fun hideVolumeIfAvailable() {
-        if (PreferenceUtil.isVolumeVisibilityMode) {
-            childFragmentManager.commit {
-                replace(R.id.volumeFragmentContainer, VolumeFragment.newInstance())
-            }
-            childFragmentManager.executePendingTransactions()
-            volumeFragment =
-                whichFragment(R.id.volumeFragmentContainer) as VolumeFragment?
-        }
-    }
-
     override fun onServiceConnected() {
         super.onServiceConnected()
-        updateSong()
-        updatePlayPauseDrawableState()
+        updateLabel()
         updateQueue()
-        updateIsFavoriteIcon()
-    }
-
-    override fun onPlayStateChanged() {
-        updatePlayPauseDrawableState()
     }
 
     override fun onRepeatModeChanged() {
@@ -339,81 +216,14 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
 
     override fun onPlayingMetaChanged() {
         super.onPlayingMetaChanged()
-        updateSong()
+        updateLabel()
         updateQueuePosition()
-        updateIsFavoriteIcon()
-    }
-
-    override fun onFavoriteStateChanged() {
-        updateIsFavoriteIcon(animate = true)
     }
 
     override fun onQueueChanged() {
         super.onQueueChanged()
         updateLabel()
         playingQueueAdapter?.swapDataSet(MusicPlayerRemote.playingQueue)
-    }
-
-    private fun updateSong() {
-        val song = MusicPlayerRemote.currentSong
-        binding.playbackControlsFragment.title.text = song.title
-        binding.playbackControlsFragment.text.text = song.artistName
-        updateLabel()
-        if (PreferenceUtil.isSongInfo) {
-            binding.playbackControlsFragment.songInfo.text = getSongInfo(song)
-            binding.playbackControlsFragment.songInfo.show()
-        } else {
-            binding.playbackControlsFragment.songInfo.hide()
-        }
-    }
-
-    private fun setUpMusicControllers() {
-        setUpPlayPauseFab()
-        setUpPrevNext()
-        setUpRepeatButton()
-        setUpShuffleButton()
-        setUpProgressSlider()
-        binding.playbackControlsFragment.title.isSelected = true
-        binding.playbackControlsFragment.text.isSelected = true
-    }
-
-    private fun updatePlayPauseDrawableState() {
-        if (MusicPlayerRemote.isPlaying) {
-            binding.playbackControlsFragment.playPauseButton.setImageResource(R.drawable.ic_pause_white_64dp)
-        } else {
-            binding.playbackControlsFragment.playPauseButton.setImageResource(R.drawable.ic_play_arrow_white_64dp)
-        }
-    }
-
-    private fun setUpPlayPauseFab() {
-        binding.playbackControlsFragment.playPauseButton.setOnClickListener(
-            PlayPauseButtonOnClickHandler()
-        )
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setUpPrevNext() {
-        updatePrevNextColor()
-        binding.playbackControlsFragment.nextButton.setOnTouchListener(
-            MusicSeekSkipTouchListener(
-                requireActivity(),
-                true
-            )
-        )
-        binding.playbackControlsFragment.previousButton.setOnTouchListener(
-            MusicSeekSkipTouchListener(requireActivity(), false)
-        )
-    }
-
-    private fun updatePrevNextColor() {
-        binding.playbackControlsFragment.nextButton.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
-        binding.playbackControlsFragment.previousButton.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
     }
 
     private fun setUpShuffleButton() {
@@ -557,40 +367,5 @@ class GradientPlayerFragment : AbsPlayerFragment(R.layout.fragment_gradient_play
     private fun resetToCurrentPosition() {
         binding.recyclerView.stopScroll()
         linearLayoutManager.scrollToPositionWithOffset(MusicPlayerRemote.position + 1, 0)
-    }
-
-    private fun setUpProgressSlider() {
-        val progressSlider = binding.playbackControlsFragment.progressSlider
-        progressSlider.addOnChangeListener(Slider.OnChangeListener { _, value, fromUser ->
-            if (fromUser) {
-                onUpdateProgressViews(
-                    value.toInt(),
-                    MusicPlayerRemote.songDurationMillis
-                )
-            }
-        })
-        progressSlider.addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: Slider) {
-                progressViewUpdateHelper.stop()
-            }
-
-            override fun onStopTrackingTouch(slider: Slider) {
-                MusicPlayerRemote.seekTo(slider.value.toInt())
-                progressViewUpdateHelper.start()
-            }
-        })
-    }
-
-    override fun onUpdateProgressViews(progress: Int, total: Int) {
-        val progressSlider = binding.playbackControlsFragment.progressSlider
-        progressSlider.valueTo = total.toFloat()
-
-        progressSlider.value =
-            progress.toFloat().coerceIn(progressSlider.valueFrom, progressSlider.valueTo)
-
-        binding.playbackControlsFragment.songTotalTime.text =
-            MusicUtil.getReadableDurationString(total.toLong())
-        binding.playbackControlsFragment.songCurrentProgress.text =
-            MusicUtil.getReadableDurationString(progress.toLong())
     }
 }

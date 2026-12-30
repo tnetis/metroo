@@ -24,7 +24,7 @@
         android:layout_height="wrap_content"
         android:clickable="false"
         android:orientation="vertical"
-        app:layout_constraintBottom_toTopOf="@+id/progressSlider"
+        app:layout_constraintBottom_toTopOf="@id/progressContainer"
         app:layout_constraintEnd_toStartOf="@+id/playerMenu"
         app:layout_constraintStart_toEndOf="@+id/songFavourite"
         app:layout_constraintTop_toTopOf="parent">
@@ -57,7 +57,7 @@
             android:maxLines="1"
             android:paddingTop="6dp"
             android:textColor="@color/md_white_1000"
-            app:layout_constraintBottom_toTopOf="@+id/progressSlider"
+            app:layout_constraintBottom_toTopOf="@id/progressContainer"
             app:layout_constraintEnd_toStartOf="@+id/playerMenu"
             app:layout_constraintStart_toEndOf="@+id/songFavourite"
             app:layout_constraintTop_toBottomOf="@+id/title"
@@ -80,47 +80,8 @@
         tools:tint="@color/md_black_1000" />
 
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/songCurrentProgress"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:gravity="center"
-        android:minWidth="40dp"
-        android:singleLine="true"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="@+id/progressSlider"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@id/progressSlider"
-        tools:text="@tools:sample/date/hhmmss" />
 
-    <com.google.android.material.slider.Slider
-        android:id="@+id/progressSlider"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        style="@style/Widget.Retro.Slider"
-        app:layout_constraintEnd_toStartOf="@id/songTotalTime"
-        app:layout_constraintStart_toEndOf="@id/songCurrentProgress"
-        app:layout_constraintTop_toBottomOf="@id/titleContainer"
-        tools:ignore="RtlHardcoded,UnusedAttribute"
-        tools:progress="20" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/songTotalTime"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="16dp"
-        android:gravity="center"
-        android:minWidth="40dp"
-        android:singleLine="true"
-        android:textColor="?android:attr/textColorSecondary"
-        android:textSize="12sp"
-        app:layout_constraintBottom_toBottomOf="@+id/progressSlider"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/progressSlider"
-        tools:text="@tools:sample/date/hhmmss" />
 
 
     <androidx.appcompat.widget.AppCompatImageButton
@@ -143,7 +104,7 @@
         app:layout_constraintBottom_toTopOf="@+id/volumeFragmentContainer"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/progressSlider"
+        app:layout_constraintTop_toBottomOf="@id/progressContainer"
         app:srcCompat="@drawable/ic_pause_sharp_white_64dp"
         tools:tint="@color/md_black_1000"
         android:contentDescription="@string/action_play_pause" />
@@ -187,4 +148,12 @@
         app:layout_constraintStart_toStartOf="parent"
         tools:text="@tools:sample/lorem/random"
         tools:textColor="@color/md_black_1000" />
+    <include
+        android:id="@+id/progressContainer"
+        layout="@layout/view_player_progress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        app:layout_constraintTop_toBottomOf="@id/titleContainer" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

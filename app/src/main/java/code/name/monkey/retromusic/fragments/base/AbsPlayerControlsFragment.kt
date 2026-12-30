@@ -65,9 +65,9 @@ abstract class AbsPlayerControlsFragment(@LayoutRes layout: Int) : AbsMusicServi
 
     open val seekBar: SeekBar? = null
 
-    abstract val shuffleButton: ImageButton
+    open val shuffleButton: ImageButton? = null
 
-    abstract val repeatButton: ImageButton
+    open val repeatButton: ImageButton? = null
 
     open val nextButton: ImageButton? = null
 
@@ -206,11 +206,11 @@ abstract class AbsPlayerControlsFragment(@LayoutRes layout: Int) : AbsMusicServi
     }
 
     private fun setUpShuffleButton() {
-        shuffleButton.setOnClickListener { AppMotion.springPress(it); MusicPlayerRemote.toggleShuffleMode() }
+        shuffleButton?.setOnClickListener { AppMotion.springPress(it); MusicPlayerRemote.toggleShuffleMode() }
     }
 
     private fun setUpRepeatButton() {
-        repeatButton.setOnClickListener { AppMotion.springPress(it); MusicPlayerRemote.cycleRepeatMode() }
+        repeatButton?.setOnClickListener { AppMotion.springPress(it); MusicPlayerRemote.cycleRepeatMode() }
     }
 
     fun updatePrevNextColor() {
@@ -219,7 +219,7 @@ abstract class AbsPlayerControlsFragment(@LayoutRes layout: Int) : AbsMusicServi
     }
 
     fun updateShuffleState() {
-        shuffleButton.setColorFilter(
+        shuffleButton?.setColorFilter(
             when (MusicPlayerRemote.shuffleMode) {
                 MusicService.SHUFFLE_MODE_SHUFFLE -> lastPlaybackControlsColor
                 else -> lastDisabledPlaybackControlsColor
@@ -228,24 +228,25 @@ abstract class AbsPlayerControlsFragment(@LayoutRes layout: Int) : AbsMusicServi
     }
 
     fun updateRepeatState() {
+        val button = repeatButton ?: return
         when (MusicPlayerRemote.repeatMode) {
             MusicService.REPEAT_MODE_NONE -> {
-                repeatButton.setImageResource(R.drawable.ic_repeat)
-                repeatButton.setColorFilter(
+                button.setImageResource(R.drawable.ic_repeat)
+                button.setColorFilter(
                     lastDisabledPlaybackControlsColor,
                     PorterDuff.Mode.SRC_IN
                 )
             }
             MusicService.REPEAT_MODE_ALL -> {
-                repeatButton.setImageResource(R.drawable.ic_repeat)
-                repeatButton.setColorFilter(
+                button.setImageResource(R.drawable.ic_repeat)
+                button.setColorFilter(
                     lastPlaybackControlsColor,
                     PorterDuff.Mode.SRC_IN
                 )
             }
             MusicService.REPEAT_MODE_THIS -> {
-                repeatButton.setImageResource(R.drawable.ic_repeat_one)
-                repeatButton.setColorFilter(
+                button.setImageResource(R.drawable.ic_repeat_one)
+                button.setColorFilter(
                     lastPlaybackControlsColor,
                     PorterDuff.Mode.SRC_IN
                 )
