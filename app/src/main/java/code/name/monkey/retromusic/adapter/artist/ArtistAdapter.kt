@@ -15,7 +15,6 @@
 package code.name.monkey.retromusic.adapter.artist
 
 import android.annotation.SuppressLint
-import android.content.res.ColorStateList
 import android.content.res.Resources
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -28,8 +27,6 @@ import code.name.monkey.retromusic.adapter.base.AbsMultiSelectAdapter
 import code.name.monkey.retromusic.extensions.hide
 import code.name.monkey.retromusic.glide.RetroGlideExtension
 import code.name.monkey.retromusic.glide.RetroGlideExtension.artistImageOptions
-import code.name.monkey.retromusic.glide.RetroGlideExtension.asBitmapPalette
-import code.name.monkey.retromusic.glide.RetroMusicColoredTarget
 import code.name.monkey.retromusic.helper.menu.SongsMenuHelper
 import code.name.monkey.retromusic.interfaces.IAlbumArtistClickListener
 import code.name.monkey.retromusic.interfaces.IArtistClickListener
@@ -37,7 +34,6 @@ import code.name.monkey.retromusic.model.Artist
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.util.MusicUtil
 import code.name.monkey.retromusic.util.PreferenceUtil
-import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
 import com.bumptech.glide.Glide
 import me.zhanghai.android.fastscroll.PopupTextProvider
 
@@ -97,29 +93,16 @@ class ArtistAdapter(
         loadArtistImage(artist, holder)
     }
 
-    private fun setColors(processor: MediaNotificationProcessor, holder: ViewHolder) {
-        holder.mask?.backgroundTintList = ColorStateList.valueOf(processor.primaryTextColor)
-        if (holder.paletteColorContainer != null) {
-            holder.paletteColorContainer?.setBackgroundColor(processor.backgroundColor)
-            holder.title?.setTextColor(processor.primaryTextColor)
-        }
-        holder.imageContainerCard?.setCardBackgroundColor(processor.backgroundColor)
-    }
-
     private fun loadArtistImage(artist: Artist, holder: ViewHolder) {
         if (holder.image == null) {
             return
         }
+        // Plain cover load: palette is only computed in player/notification
         Glide.with(activity)
-            .asBitmapPalette()
             .artistImageOptions(artist)
             .load(RetroGlideExtension.getArtistModel(artist))
             .transition(RetroGlideExtension.getDefaultTransition())
-            .into(object : RetroMusicColoredTarget(holder.image!!) {
-                override fun onColorReady(colors: MediaNotificationProcessor) {
-                    setColors(colors, holder)
-                }
-            })
+            .into(holder.image!!)
     }
 
     override fun getItemCount(): Int {

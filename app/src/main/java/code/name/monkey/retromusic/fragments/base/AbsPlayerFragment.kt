@@ -14,6 +14,16 @@
  */
 package code.name.monkey.retromusic.fragments.base
 
+import code.name.monkey.retromusic.views.DrawableGradient
+
+import code.name.monkey.retromusic.util.AppMotion
+
+import android.graphics.drawable.GradientDrawable
+
+import android.animation.ValueAnimator
+
+import android.animation.ArgbEvaluator
+
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ContentUris
@@ -245,6 +255,27 @@ abstract class AbsPlayerFragment(@LayoutRes layout: Int) : AbsMusicServiceFragme
         )
         item.isChecked = PreferenceUtil.showLyrics
         item.icon = drawable
+    }
+
+    /**
+     * Shared accent-gradient transition used by the player themes.
+     */
+    protected fun animateAccentGradient(
+        backgroundProvider: () -> View?,
+        fromColor: () -> Int,
+        endColor: () -> Int,
+        targetColor: Int
+    ): ValueAnimator = ValueAnimator.ofObject(ArgbEvaluator(), fromColor(), targetColor).apply {
+        addUpdateListener { animation ->
+            val view = backgroundProvider() ?: return@addUpdateListener
+            view.background = DrawableGradient(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(animation.animatedValue as Int, endColor()),
+                0
+            )
+        }
+        duration = AppMotion.colorTransitionDuration()
+        start()
     }
 
     abstract fun playerToolbar(): Toolbar?

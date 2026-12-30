@@ -59,6 +59,13 @@ abstract class BaseAppWidget : AppWidgetProvider() {
     fun notifyChange(service: MusicService, what: String) {
         if (hasInstances(service)) {
             if (META_CHANGED == what || PLAY_STATE_CHANGED == what || FAVORITE_STATE_CHANGED == what) {
+                if (what != FAVORITE_STATE_CHANGED) {
+                    // Skip redundant rebuilds when the widget already shows this song/state
+                    val song = service.currentSong
+                    val state = "${song.id}:${song.dateModified}:${service.isPlaying}"
+                    val previous = lastStates.put(javaClass.name, state)
+                    if (previous == state) return
+                }
                 performUpdate(service, null)
             }
         }
@@ -131,6 +138,8 @@ abstract class BaseAppWidget : AppWidgetProvider() {
     }
 
     companion object {
+
+        private val lastStates = java.util.concurrent.ConcurrentHashMap<String, String>()
 
         const val NAME: String = "app_widget"
 

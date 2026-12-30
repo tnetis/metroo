@@ -20,7 +20,6 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
-import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.drawable.toBitmap
@@ -30,22 +29,13 @@ import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.activities.MainActivity
 import code.name.monkey.retromusic.appwidgets.base.BaseAppWidget
 import code.name.monkey.retromusic.extensions.getTintedDrawable
-import code.name.monkey.retromusic.glide.RetroGlideExtension
-import code.name.monkey.retromusic.glide.RetroGlideExtension.asBitmapPalette
-import code.name.monkey.retromusic.glide.RetroGlideExtension.songCoverOptions
-import code.name.monkey.retromusic.glide.palette.BitmapPaletteWrapper
 import code.name.monkey.retromusic.service.MusicService
 import code.name.monkey.retromusic.service.MusicService.Companion.ACTION_REWIND
 import code.name.monkey.retromusic.service.MusicService.Companion.ACTION_SKIP
 import code.name.monkey.retromusic.service.MusicService.Companion.ACTION_TOGGLE_PAUSE
 import code.name.monkey.retromusic.util.PreferenceUtil
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.target.Target
-import com.bumptech.glide.request.transition.Transition
 
 class AppWidgetClassic : BaseAppWidget() {
-    private var target: Target<BitmapPaletteWrapper>? = null // for cancellation
 
     /**
      * Initialize given widgets to default state, where we launch Music on default click and hide
@@ -114,88 +104,65 @@ class AppWidgetClassic : BaseAppWidget() {
             cardRadius = service.resources.getDimension(R.dimen.app_widget_card_radius)
         }
 
-        // Load the album cover async and push the update on completion
-        val appContext = service.applicationContext
-        service.runOnUiThread {
-            if (target != null) {
-                Glide.with(service).clear(target)
+        fun update(bitmap: Bitmap?, color: Int) {
+            // Set correct drawable for pause state
+            val playPauseRes =
+                if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play_arrow
+            appWidgetView.setImageViewBitmap(
+                R.id.button_toggle_play_pause,
+                service.getTintedDrawable(
+                    playPauseRes,
+                    color
+                ).toBitmap()
+            )
+
+            // Set prev/next button drawables
+            appWidgetView.setImageViewBitmap(
+                R.id.button_next,
+                service.getTintedDrawable(
+                    R.drawable.ic_skip_next,
+                    color
+                ).toBitmap()
+            )
+            appWidgetView.setImageViewBitmap(
+                R.id.button_prev,
+                service.getTintedDrawable(
+                    R.drawable.ic_skip_previous,
+                    color
+                ).toBitmap()
+            )
+
+            val image = getAlbumArtDrawable(service, bitmap)
+            val roundedBitmap =
+                createRoundedBitmap(
+                    image,
+                    imageSize,
+                    imageSize,
+                    cardRadius,
+                    0F,
+                    cardRadius,
+                    0F
+                )
+            appWidgetView.setImageViewBitmap(R.id.image, roundedBitmap)
+
+            pushUpdate(appContext, appWidgetIds, appWidgetView)
+        }
+
+        // Shared artwork + palette across all widgets: decoded/extracted once per song
+        WidgetArtworkCache.load(service, song) { artwork ->
+            if (artwork != null) {
+                val palette = artwork.palette
+                update(
+                    artwork.bitmap,
+                    palette.getVibrantColor(
+                        palette.getMutedColor(
+                            MaterialValueHelper.getSecondaryTextColor(service, true)
+                        )
+                    )
+                )
+            } else {
+                update(null, Color.WHITE)
             }
-            target = Glide.with(service)
-                .asBitmapPalette()
-                .songCoverOptions(song)
-                .load(RetroGlideExtension.getSongModel(song))
-                //.checkIgnoreMediaStore()
-                .centerCrop()
-                .into(object : CustomTarget<BitmapPaletteWrapper>(imageSize, imageSize) {
-                    override fun onResourceReady(
-                        resource: BitmapPaletteWrapper,
-                        transition: Transition<in BitmapPaletteWrapper>?,
-                    ) {
-                        val palette = resource.palette
-                        update(
-                            resource.bitmap,
-                            palette.getVibrantColor(
-                                palette.getMutedColor(
-                                    MaterialValueHelper.getSecondaryTextColor(
-                                        service,
-                                        true
-                                    )
-                                )
-                            )
-                        )
-                    }
-
-                    override fun onLoadFailed(errorDrawable: Drawable?) {
-                        super.onLoadFailed(errorDrawable)
-                        update(null, Color.WHITE)
-                    }
-
-                    override fun onLoadCleared(placeholder: Drawable?) {}
-
-                    private fun update(bitmap: Bitmap?, color: Int) {
-                        // Set correct drawable for pause state
-                        val playPauseRes =
-                            if (isPlaying) R.drawable.ic_pause else R.drawable.ic_play_arrow
-                        appWidgetView.setImageViewBitmap(
-                            R.id.button_toggle_play_pause,
-                            service.getTintedDrawable(
-                                playPauseRes,
-                                color
-                            ).toBitmap()
-                        )
-
-                        // Set prev/next button drawables
-                        appWidgetView.setImageViewBitmap(
-                            R.id.button_next,
-                            service.getTintedDrawable(
-                                R.drawable.ic_skip_next,
-                                color
-                            ).toBitmap()
-                        )
-                        appWidgetView.setImageViewBitmap(
-                            R.id.button_prev,
-                            service.getTintedDrawable(
-                                R.drawable.ic_skip_previous,
-                                color
-                            ).toBitmap()
-                        )
-
-                        val image = getAlbumArtDrawable(service, bitmap)
-                        val roundedBitmap =
-                            createRoundedBitmap(
-                                image,
-                                imageSize,
-                                imageSize,
-                                cardRadius,
-                                0F,
-                                cardRadius,
-                                0F
-                            )
-                        appWidgetView.setImageViewBitmap(R.id.image, roundedBitmap)
-
-                        pushUpdate(appContext, appWidgetIds, appWidgetView)
-                    }
-                })
         }
     }
 

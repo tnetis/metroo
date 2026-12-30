@@ -14,11 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.player.material
 
-import code.name.monkey.retromusic.util.AppMotion
 
-import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.widget.Toolbar
@@ -37,7 +34,6 @@ import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.ViewUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
-import code.name.monkey.retromusic.views.DrawableGradient
 
 /**
  * @author Hemanth S (h4h13).
@@ -61,28 +57,13 @@ class MaterialFragment : AbsPlayerFragment(R.layout.fragment_material) {
     private var valueAnimator: ValueAnimator? = null
 
     private fun colorize(i: Int) {
-        if (valueAnimator != null) {
-            valueAnimator?.cancel()
-        }
-
-        valueAnimator = ValueAnimator.ofObject(
-            ArgbEvaluator(),
-            surfaceColor(),
-            i
+        valueAnimator?.cancel()
+        valueAnimator = animateAccentGradient(
+            backgroundProvider = { if (isAdded) binding.colorGradientBackground else null },
+            fromColor = { surfaceColor() },
+            endColor = { surfaceColor() },
+            targetColor = i
         )
-        valueAnimator?.addUpdateListener { animation ->
-            if (isAdded) {
-                val drawable = DrawableGradient(
-                    GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(
-                        animation.animatedValue as Int,
-                        surfaceColor()
-                    ), 0
-                )
-                binding.colorGradientBackground.background = drawable
-            }
-        }
-        valueAnimator?.setDuration(AppMotion.colorTransitionDuration())?.start()
     }
 
 

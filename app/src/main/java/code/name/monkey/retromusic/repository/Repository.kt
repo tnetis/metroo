@@ -74,6 +74,7 @@ interface Repository {
     suspend fun favoritePlaylist(): PlaylistEntity
     suspend fun isFavoriteSong(songEntity: SongEntity): List<SongEntity>
     suspend fun upsertSongInHistory(currentSong: Song)
+    suspend fun recordSongPlay(currentSong: Song, skipHistory: Boolean)
     suspend fun favoritePlaylistSongs(): List<SongEntity>
     suspend fun recentSongs(): List<Song>
     suspend fun topPlayedSongs(): List<Song>
@@ -232,6 +233,9 @@ class RealRepository(
 
     override suspend fun upsertSongInHistory(currentSong: Song) =
         roomRepository.upsertSongInHistory(currentSong)
+
+    override suspend fun recordSongPlay(currentSong: Song, skipHistory: Boolean) =
+        roomRepository.recordSongPlay(currentSong, skipHistory)
 
     override suspend fun favoritePlaylistSongs(): List<SongEntity> =
         roomRepository.favoritePlaylistSongs(context.getString(R.string.favorites))

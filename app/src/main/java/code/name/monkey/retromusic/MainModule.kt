@@ -37,7 +37,7 @@ private val roomModule = module {
     }
 
     single {
-        RealRoomRepository(get(), get(), get())
+        RealRoomRepository(get(), get(), get(), get())
     } bind RoomRepository::class
 }
 private val autoModule = module {

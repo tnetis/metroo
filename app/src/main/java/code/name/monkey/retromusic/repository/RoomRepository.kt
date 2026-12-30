@@ -2,6 +2,7 @@ package code.name.monkey.retromusic.repository
 
 import android.content.Context
 import androidx.annotation.WorkerThread
+import androidx.room.withTransaction
 import androidx.lifecycle.LiveData
 import code.name.monkey.retromusic.db.*
 import code.name.monkey.retromusic.R
@@ -31,6 +32,7 @@ interface RoomRepository {
     suspend fun isFavoriteSong(songEntity: SongEntity): List<SongEntity>
     suspend fun removeSongFromPlaylist(songEntity: SongEntity)
     suspend fun upsertSongInHistory(currentSong: Song)
+    suspend fun recordSongPlay(currentSong: Song, skipHistory: Boolean)
     suspend fun favoritePlaylistSongs(favorite: String): List<SongEntity>
     suspend fun upsertSongInPlayCount(playCountEntity: PlayCountEntity)
     suspend fun deleteSongInPlayCount(playCountEntity: PlayCountEntity)
@@ -47,7 +49,8 @@ interface RoomRepository {
 class RealRoomRepository(
     private val playlistDao: PlaylistDao,
     private val playCountDao: PlayCountDao,
-    private val historyDao: HistoryDao
+    private val historyDao: HistoryDao,
+    private val database: RetroDatabase
 ) : RoomRepository {
     @WorkerThread
     override suspend fun createPlaylist(playlistEntity: PlaylistEntity): Long =
@@ -132,6 +135,20 @@ class RealRoomRepository(
 
     override suspend fun upsertSongInHistory(currentSong: Song) =
         historyDao.upsertSongInHistory(currentSong.toHistoryEntity(System.currentTimeMillis()))
+
+    override suspend fun recordSongPlay(currentSong: Song, skipHistory: Boolean) {
+        database.withTransaction {
+            if (!skipHistory) {
+                historyDao.upsertSongInHistory(
+                    currentSong.toHistoryEntity(System.currentTimeMillis())
+                )
+            }
+            val playCount = playCountDao.findSongExistInPlayCount(currentSong.id)
+                ?.apply { playCount += 1 }
+                ?: currentSong.toPlayCount()
+            playCountDao.upsertSongInPlayCount(playCount)
+        }
+    }
 
     override fun observableHistorySongs(): LiveData<List<HistoryEntity>> =
         historyDao.observableHistorySongs()

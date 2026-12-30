@@ -19,7 +19,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
-import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.graphics.drawable.toBitmap
@@ -29,20 +28,13 @@ import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.activities.MainActivity
 import code.name.monkey.retromusic.appwidgets.base.BaseAppWidget
 import code.name.monkey.retromusic.extensions.getTintedDrawable
-import code.name.monkey.retromusic.glide.RetroGlideExtension
 import code.name.monkey.retromusic.service.MusicService
 import code.name.monkey.retromusic.service.MusicService.Companion.ACTION_REWIND
 import code.name.monkey.retromusic.service.MusicService.Companion.ACTION_SKIP
 import code.name.monkey.retromusic.service.MusicService.Companion.ACTION_TOGGLE_PAUSE
 import code.name.monkey.retromusic.util.PreferenceUtil
-import code.name.monkey.retromusic.util.RetroUtil
-import com.bumptech.glide.Glide
-import com.bumptech.glide.request.target.CustomTarget
-import com.bumptech.glide.request.target.Target
-import com.bumptech.glide.request.transition.Transition
 
 class AppWidgetBig : BaseAppWidget() {
-    private var target: Target<Bitmap>? = null // for cancellation
 
     /**
      * Initialize given widgets to default state, where we launch Music on default click and hide
@@ -143,45 +135,20 @@ class AppWidgetBig : BaseAppWidget() {
         // Link actions buttons to intents
         linkButtons(service, appWidgetView)
 
-        // Load the album cover async and push the update on completion
-        val p = RetroUtil.getScreenSize(service)
-        val widgetImageSize = p.x.coerceAtMost(p.y)
         val appContext = service.applicationContext
-        service.runOnUiThread {
-            if (target != null) {
-                Glide.with(service).clear(target)
+
+        fun update(bitmap: Bitmap?) {
+            if (bitmap == null) {
+                appWidgetView.setImageViewResource(R.id.image, R.drawable.default_audio_art)
+            } else {
+                appWidgetView.setImageViewBitmap(R.id.image, bitmap)
             }
-            target = Glide.with(appContext)
-                .asBitmap()
-                //.checkIgnoreMediaStore()
-                .load(RetroGlideExtension.getSongModel(song))
-                .into(object : CustomTarget<Bitmap>(widgetImageSize, widgetImageSize) {
-                    override fun onResourceReady(
-                        resource: Bitmap,
-                        transition: Transition<in Bitmap>?,
-                    ) {
-                        update(resource)
-                    }
+            pushUpdate(appContext, appWidgetIds, appWidgetView)
+        }
 
-                    override fun onLoadFailed(errorDrawable: Drawable?) {
-                        super.onLoadFailed(errorDrawable)
-                        update(null)
-                    }
-
-                    override fun onLoadCleared(placeholder: Drawable?) {}
-
-                    private fun update(bitmap: Bitmap?) {
-                        if (bitmap == null) {
-                            appWidgetView.setImageViewResource(
-                                R.id.image,
-                                R.drawable.default_audio_art
-                            )
-                        } else {
-                            appWidgetView.setImageViewBitmap(R.id.image, bitmap)
-                        }
-                        pushUpdate(appContext, appWidgetIds, appWidgetView)
-                    }
-                })
+        // Shared artwork + palette across all widgets: decoded/extracted once per song
+        WidgetArtworkCache.load(service, song) { artwork ->
+            update(artwork?.bitmap)
         }
     }
 

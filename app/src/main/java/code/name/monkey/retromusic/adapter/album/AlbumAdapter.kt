@@ -14,7 +14,6 @@
  */
 package code.name.monkey.retromusic.adapter.album
 
-import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -26,8 +25,6 @@ import code.name.monkey.retromusic.adapter.base.AbsMultiSelectAdapter
 import code.name.monkey.retromusic.adapter.base.MediaEntryViewHolder
 import code.name.monkey.retromusic.glide.RetroGlideExtension
 import code.name.monkey.retromusic.glide.RetroGlideExtension.albumCoverOptions
-import code.name.monkey.retromusic.glide.RetroGlideExtension.asBitmapPalette
-import code.name.monkey.retromusic.glide.RetroMusicColoredTarget
 import code.name.monkey.retromusic.helper.SortOrder
 import code.name.monkey.retromusic.helper.menu.SongsMenuHelper
 import code.name.monkey.retromusic.interfaces.IAlbumClickListener
@@ -35,7 +32,6 @@ import code.name.monkey.retromusic.model.Album
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.util.MusicUtil
 import code.name.monkey.retromusic.util.PreferenceUtil
-import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
 import com.bumptech.glide.Glide
 import me.zhanghai.android.fastscroll.PopupTextProvider
 
@@ -97,31 +93,16 @@ open class AlbumAdapter(
         loadAlbumCover(album, holder)
     }
 
-    protected open fun setColors(color: MediaNotificationProcessor, holder: ViewHolder) {
-        if (holder.paletteColorContainer != null) {
-            holder.title?.setTextColor(color.primaryTextColor)
-            holder.text?.setTextColor(color.secondaryTextColor)
-            holder.paletteColorContainer?.setBackgroundColor(color.backgroundColor)
-        }
-        holder.mask?.backgroundTintList = ColorStateList.valueOf(color.primaryTextColor)
-        holder.imageContainerCard?.setCardBackgroundColor(color.backgroundColor)
-    }
-
     protected open fun loadAlbumCover(album: Album, holder: ViewHolder) {
         if (holder.image == null) {
             return
         }
         val song = album.safeGetFirstSong()
+        // Plain cover load: palette is only computed in player/notification
         Glide.with(activity)
-            .asBitmapPalette()
-            .albumCoverOptions(song)
-            //.checkIgnoreMediaStore()
             .load(RetroGlideExtension.getSongModel(song))
-            .into(object : RetroMusicColoredTarget(holder.image!!) {
-                override fun onColorReady(colors: MediaNotificationProcessor) {
-                    setColors(colors, holder)
-                }
-            })
+            .albumCoverOptions(song)
+            .into(holder.image!!)
     }
 
     override fun getItemCount(): Int {
