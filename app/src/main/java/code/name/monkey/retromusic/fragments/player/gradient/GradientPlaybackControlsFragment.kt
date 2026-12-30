@@ -66,8 +66,13 @@ class GradientPlaybackControlsFragment :
     }
 
     override fun onMenuItemClick(item: MenuItem?): Boolean {
+        if (item == null) return false
         return (parentFragment as? GradientPlayerFragment)?.onMenuItemClick(item) ?: false
     }
+
+    public override fun show() {}
+
+    public override fun hide() {}
 
     override fun onServiceConnected() {
         super.onServiceConnected()
