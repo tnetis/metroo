@@ -1322,23 +1322,20 @@ class MusicService : MediaBrowserServiceCompat(),
     }
 
     private fun setCustomAction(stateBuilder: PlaybackStateCompat.Builder) {
-        var repeatIcon = R.drawable.ic_repeat // REPEAT_MODE_NONE
-        if (repeatMode == REPEAT_MODE_THIS) {
-            repeatIcon = R.drawable.ic_repeat_one
-        } else if (repeatMode == REPEAT_MODE_ALL) {
-            repeatIcon = R.drawable.ic_repeat_white_circle
-        }
-        stateBuilder.addCustomAction(
-            PlaybackStateCompat.CustomAction.Builder(
-                CYCLE_REPEAT, getString(R.string.action_cycle_repeat), repeatIcon
-            )
-                .build()
-        )
+        // The system media panel renders the first custom action at the start
+        // (left) and the last one at the end (right): shuffle first, close last.
+        // Repeat is intentionally no longer exposed here (still available in-app).
         val shuffleIcon =
             if (getShuffleMode() == SHUFFLE_MODE_NONE) R.drawable.ic_shuffle_off_circled else R.drawable.ic_shuffle_on_circled
         stateBuilder.addCustomAction(
             PlaybackStateCompat.CustomAction.Builder(
                 TOGGLE_SHUFFLE, getString(R.string.action_toggle_shuffle), shuffleIcon
+            )
+                .build()
+        )
+        stateBuilder.addCustomAction(
+            PlaybackStateCompat.CustomAction.Builder(
+                CLOSE_PLAYER, getString(R.string.action_close_player), R.drawable.ic_close
             )
                 .build()
         )
@@ -1402,6 +1399,7 @@ class MusicService : MediaBrowserServiceCompat(),
         const val SHUFFLE_MODE_CHANGED = "$RETRO_MUSIC_PACKAGE_NAME.shufflemodechanged"
         const val MEDIA_STORE_CHANGED = "$RETRO_MUSIC_PACKAGE_NAME.mediastorechanged"
         const val CYCLE_REPEAT = "$RETRO_MUSIC_PACKAGE_NAME.cyclerepeat"
+        const val CLOSE_PLAYER = "$RETRO_MUSIC_PACKAGE_NAME.closeplayer"
         const val TOGGLE_SHUFFLE = "$RETRO_MUSIC_PACKAGE_NAME.toggleshuffle"
         const val TOGGLE_FAVORITE = "$RETRO_MUSIC_PACKAGE_NAME.togglefavorite"
         const val SAVED_POSITION = "POSITION"

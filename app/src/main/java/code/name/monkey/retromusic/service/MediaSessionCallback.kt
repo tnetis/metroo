@@ -26,6 +26,7 @@ import code.name.monkey.retromusic.model.Artist
 import code.name.monkey.retromusic.model.Playlist
 import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.repository.*
+import code.name.monkey.retromusic.service.MusicService.Companion.CLOSE_PLAYER
 import code.name.monkey.retromusic.service.MusicService.Companion.CYCLE_REPEAT
 import code.name.monkey.retromusic.service.MusicService.Companion.TOGGLE_FAVORITE
 import code.name.monkey.retromusic.service.MusicService.Companion.TOGGLE_SHUFFLE
@@ -196,6 +197,9 @@ class MediaSessionCallback(
             }
             TOGGLE_FAVORITE -> {
                 musicService.toggleFavorite()
+            }
+            CLOSE_PLAYER -> {
+                musicService.quit()
             }
             else -> {
                 logE("Unsupported action: $action")
