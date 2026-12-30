@@ -138,7 +138,8 @@
         app:layout_constraintTop_toTopOf="@+id/previousButton"
         app:srcCompat="@drawable/ic_repeat"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_cycle_repeat" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/previousButton"
@@ -153,7 +154,8 @@
         app:layout_constraintTop_toTopOf="@+id/playPauseButton"
         app:srcCompat="@drawable/ic_skip_previous"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_previous" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/playPauseButton"
@@ -166,7 +168,8 @@
         app:layout_constraintStart_toEndOf="@+id/previousButton"
         app:layout_constraintTop_toBottomOf="@+id/songInfo"
         app:srcCompat="@drawable/ic_pause_white_64dp"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_play_pause" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/nextButton"
@@ -181,7 +184,8 @@
         app:layout_constraintTop_toTopOf="@+id/playPauseButton"
         app:srcCompat="@drawable/ic_skip_next"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_next" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/shuffleButton"
@@ -196,7 +200,8 @@
         app:layout_constraintTop_toTopOf="@+id/nextButton"
         app:srcCompat="@drawable/ic_shuffle"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_toggle_shuffle" />
 
     <FrameLayout
         android:id="@+id/volumeFragmentContainer"

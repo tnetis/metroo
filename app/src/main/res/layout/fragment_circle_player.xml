@@ -121,7 +121,8 @@
         app:layout_constraintEnd_toEndOf="@id/volumeSeekBar"
         app:layout_constraintStart_toStartOf="@id/volumeSeekBar"
         app:layout_constraintTop_toTopOf="@id/volumeSeekBar"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_play_pause" />
 
     <ImageButton
         android:id="@+id/nextButton"
@@ -135,7 +136,8 @@
         app:layout_constraintStart_toEndOf="@+id/playPauseButton"
         app:layout_constraintTop_toTopOf="@+id/playPauseButton"
         app:srcCompat="@drawable/ic_skip_next"
-        tools:tint="@color/md_white_1000" />
+        tools:tint="@color/md_white_1000"
+        android:contentDescription="@string/action_next" />
 
     <ImageButton
         android:id="@+id/previousButton"
@@ -149,7 +151,8 @@
         app:layout_constraintEnd_toStartOf="@+id/playPauseButton"
         app:layout_constraintTop_toTopOf="@+id/playPauseButton"
         app:srcCompat="@drawable/ic_skip_previous"
-        tools:tint="@color/md_white_1000" />
+        tools:tint="@color/md_white_1000"
+        android:contentDescription="@string/action_previous" />
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/materialTextView3"

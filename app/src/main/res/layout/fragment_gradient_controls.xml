@@ -135,7 +135,8 @@
         app:layout_constraintTop_toTopOf="@+id/playPauseButton"
         app:srcCompat="@drawable/ic_skip_previous"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_previous" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/playPauseButton"
@@ -148,7 +149,8 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/progressSlider"
         app:srcCompat="@drawable/ic_pause_sharp_white_64dp"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_play_pause" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/nextButton"
@@ -162,7 +164,8 @@
         app:layout_constraintTop_toTopOf="@+id/playPauseButton"
         app:srcCompat="@drawable/ic_skip_next"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_next" />
 
     <FrameLayout
         android:id="@+id/volumeFragmentContainer"

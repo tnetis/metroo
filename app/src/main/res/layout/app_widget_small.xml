@@ -34,7 +34,8 @@
             android:background="@drawable/widget_selector_light"
             tools:ignore="ContentDescription"
             tools:src="@drawable/ic_skip_previous"
-            tools:tint="@color/ate_secondary_text_light" />
+            tools:tint="@color/ate_secondary_text_light"
+        android:contentDescription="@string/action_previous" />
 
         <ImageButton
             android:id="@+id/button_toggle_play_pause"
@@ -44,7 +45,8 @@
             android:background="@drawable/widget_selector_light"
             tools:ignore="ContentDescription"
             tools:src="@drawable/ic_play_arrow"
-            tools:tint="@color/ate_secondary_text_light" />
+            tools:tint="@color/ate_secondary_text_light"
+        android:contentDescription="@string/action_play_pause" />
 
         <ImageButton
             android:id="@+id/button_next"
@@ -54,7 +56,8 @@
             android:background="@drawable/widget_selector_light"
             tools:ignore="ContentDescription"
             tools:src="@drawable/ic_skip_next"
-            tools:tint="@color/ate_secondary_text_light" />
+            tools:tint="@color/ate_secondary_text_light"
+        android:contentDescription="@string/action_next" />
 
     </LinearLayout>
 

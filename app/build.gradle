@@ -31,6 +31,13 @@ android {
             applicationIdSuffix '.debug'
             versionNameSuffix ' DEBUG'
         }
+        // Nightly builds: experimental icon/GUI tweaks live in src/nightly/res
+        // and are built by the scheduled "Android Nightly" workflow.
+        nightly {
+            initWith debug
+            applicationIdSuffix ".nightly"
+            versionNameSuffix " nightly"
+        }
     }
 
     buildFeatures {

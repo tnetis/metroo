@@ -25,7 +25,8 @@
         android:scaleType="fitCenter"
         app:srcCompat="@drawable/ic_repeat"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_cycle_repeat" />
 
     <androidx.appcompat.widget.AppCompatImageButton
         android:id="@+id/shuffleButton"
@@ -36,5 +37,6 @@
         android:scaleType="fitCenter"
         app:srcCompat="@drawable/ic_shuffle"
         tools:ignore="MissingPrefix"
-        tools:tint="@color/md_black_1000" />
+        tools:tint="@color/md_black_1000"
+        android:contentDescription="@string/action_toggle_shuffle" />
 </LinearLayout>
