@@ -13,6 +13,8 @@
  */
 package code.name.monkey.retromusic.extensions
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.animation.Animator
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -32,7 +34,6 @@ import androidx.core.animation.doOnEnd
 import androidx.core.animation.doOnStart
 import androidx.core.content.getSystemService
 import androidx.core.view.*
-import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.appthemehelper.util.TintHelper
 import code.name.monkey.retromusic.util.AppMotion
 import code.name.monkey.retromusic.util.PreferenceUtil
@@ -65,7 +66,7 @@ fun View.hidden() {
 
 fun EditText.appHandleColor(): EditText {
     if (PreferenceUtil.materialYou) return this
-    TintHelper.colorHandles(this, ThemeStore.accentColor(context))
+    TintHelper.colorHandles(this, context.accentColor())
     return this
 }
 

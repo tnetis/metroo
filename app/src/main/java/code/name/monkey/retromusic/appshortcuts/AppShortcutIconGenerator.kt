@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.appshortcuts
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.content.Context
 import android.graphics.drawable.Icon
 import android.graphics.drawable.LayerDrawable
@@ -21,7 +23,6 @@ import android.os.Build
 import android.util.TypedValue
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.drawable.toBitmap
-import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.getTintedDrawable
 import code.name.monkey.retromusic.util.PreferenceUtil
@@ -53,7 +54,7 @@ object AppShortcutIconGenerator {
 
         // Return an Icon of iconId with those colors
         return generateThemedIcon(
-            context, iconId, ThemeStore.accentColor(context), typedColorBackground.data
+            context, iconId, context.accentColor(), typedColorBackground.data
         )
     }
 

@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.extensions
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.app.Dialog
 import android.content.Context
 import android.content.res.ColorStateList
@@ -57,9 +59,15 @@ fun Toolbar.backgroundTintList() {
     backgroundTintList = colorStateList
 }
 
-fun Context.accentColor() = ThemeStore.accentColor(this)
+fun Context.accentColor(): Int =
+    if (code.name.monkey.retromusic.BuildConfig.NIGHTLY_MOTION) {
+        // Nightly: follow the Material 3 dynamic scheme instead of the ATE accent
+        resolveColor(com.google.android.material.R.attr.colorPrimary, ThemeStore.accentColor(this))
+    } else {
+        ThemeStore.accentColor(this)
+    }
 
-fun Fragment.accentColor() = ThemeStore.accentColor(requireContext())
+fun Fragment.accentColor(): Int = requireContext().accentColor()
 
 fun Context.surfaceColor() = resolveColor(com.google.android.material.R.attr.colorSurface, Color.WHITE)
 
@@ -102,19 +110,19 @@ fun Dialog.resolveColor(@AttrRes attr: Int, fallBackColor: Int = 0) =
 // Material Components will take care of applying material you colors
 fun CheckBox.addAccentColor() {
     if (materialYou) return
-    buttonTintList = ColorStateList.valueOf(ThemeStore.accentColor(context))
+    buttonTintList = ColorStateList.valueOf(context.accentColor())
 }
 
 fun SeekBar.addAccentColor() {
     if (materialYou) return
-    val colorState = ColorStateList.valueOf(ThemeStore.accentColor(context))
+    val colorState = ColorStateList.valueOf(context.accentColor())
     progressTintList = colorState
     thumbTintList = colorState
 }
 
 fun Slider.addAccentColor() {
     if (materialYou) return
-    val accentColor = ThemeStore.accentColor(context)
+    val accentColor = context.accentColor()
     trackActiveTintList = accentColor.colorStateList
     trackInactiveTintList = ColorUtil.withAlpha(accentColor, 0.5F).colorStateList
     thumbTintList = accentColor.colorStateList
@@ -142,7 +150,7 @@ fun MaterialButton.accentBackgroundColor() {
 
 fun MaterialButton.accentOutlineColor() {
     if (materialYou) return
-    val color = ThemeStore.accentColor(context)
+    val color = context.accentColor()
     val colorStateList = ColorStateList.valueOf(color)
     iconTint = colorStateList
     strokeColor = colorStateList
@@ -176,7 +184,7 @@ fun Slider.applyColor(@ColorInt color: Int) {
 
 fun ExtendedFloatingActionButton.accentColor() {
     if (materialYou) return
-    val color = ThemeStore.accentColor(context)
+    val color = context.accentColor()
     val textColor = MaterialValueHelper.getPrimaryTextColor(context, ColorUtil.isColorLight(color))
     val colorStateList = ColorStateList.valueOf(color)
     val textColorStateList = ColorStateList.valueOf(textColor)
@@ -187,7 +195,7 @@ fun ExtendedFloatingActionButton.accentColor() {
 
 fun FloatingActionButton.accentColor() {
     if (materialYou) return
-    val color = ThemeStore.accentColor(context)
+    val color = context.accentColor()
     val textColor = MaterialValueHelper.getPrimaryTextColor(context, ColorUtil.isColorLight(color))
     backgroundTintList = ColorStateList.valueOf(color)
     imageTintList = ColorStateList.valueOf(textColor)
@@ -208,7 +216,7 @@ fun MaterialButton.applyColor(color: Int) {
 
 fun MaterialButton.accentColor() {
     if (materialYou) return
-    applyColor(ThemeStore.accentColor(context))
+    applyColor(context.accentColor())
 }
 
 fun MaterialButton.applyOutlineColor(color: Int) {
@@ -221,7 +229,7 @@ fun MaterialButton.applyOutlineColor(color: Int) {
 
 fun TextInputLayout.accentColor() {
     if (materialYou) return
-    val accentColor = ThemeStore.accentColor(context)
+    val accentColor = context.accentColor()
     val colorState = ColorStateList.valueOf(accentColor)
     boxStrokeColor = accentColor
     defaultHintTextColor = colorState
@@ -230,7 +238,7 @@ fun TextInputLayout.accentColor() {
 
 fun CircularProgressIndicator.accentColor() {
     if (materialYou) return
-    val color = ThemeStore.accentColor(context)
+    val color = context.accentColor()
     setIndicatorColor(color)
     trackColor = ColorUtil.withAlpha(color, 0.2f)
 }
@@ -240,11 +248,11 @@ fun CircularProgressIndicator.applyColor(color: Int) {
     trackColor = ColorUtil.withAlpha(color, 0.2f)
 }
 
-fun AppCompatImageView.accentColor(): Int = ThemeStore.accentColor(context)
+fun AppCompatImageView.accentColor(): Int = context.accentColor()
 
 fun TextInputLayout.setTint(background: Boolean = true) {
     if (materialYou) return
-    val accentColor = ThemeStore.accentColor(context)
+    val accentColor = context.accentColor()
     val colorState = ColorStateList.valueOf(accentColor)
 
     if (background) {

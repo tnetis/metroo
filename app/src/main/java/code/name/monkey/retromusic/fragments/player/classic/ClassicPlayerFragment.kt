@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.player.classic
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
@@ -334,7 +336,7 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
             "progress",
             progress
         )
-        animator.duration = AbsPlayerControlsFragment.SLIDER_ANIMATION_TIME
+        animator.duration = AppMotion.progressDuration(AbsPlayerControlsFragment.SLIDER_ANIMATION_TIME)
         animator.interpolator = LinearInterpolator()
         animator.start()
 

@@ -21,7 +21,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
-import code.name.monkey.appthemehelper.ThemeStore.Companion.accentColor
+import code.name.monkey.retromusic.extensions.accentColor
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.databinding.PreferenceDialogLibraryCategoriesListitemBinding
 import code.name.monkey.retromusic.extensions.showToast
@@ -105,7 +105,7 @@ class CategoryInfoAdapter : RecyclerView.Adapter<code.name.monkey.retromusic.ada
 
         init {
             binding.checkbox.buttonTintList =
-                ColorStateList.valueOf(accentColor(binding.checkbox.context))
+                ColorStateList.valueOf(binding.checkbox.context.accentColor())
         }
     }
 

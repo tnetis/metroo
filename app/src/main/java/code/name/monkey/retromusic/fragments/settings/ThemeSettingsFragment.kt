@@ -13,6 +13,8 @@
  */
 package code.name.monkey.retromusic.fragments.settings
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.annotation.SuppressLint
 import android.os.Bundle
 import androidx.core.content.edit
@@ -56,7 +58,7 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
         }
 
         val accentColorPref: ATEColorPreference? = findPreference(ACCENT_COLOR)
-        val accentColor = ThemeStore.accentColor(requireContext())
+        val accentColor = requireContext().accentColor()
         accentColorPref?.setColor(accentColor, ColorUtil.darkenColor(accentColor))
         accentColorPref?.setOnPreferenceClickListener {
             materialDialog().show {

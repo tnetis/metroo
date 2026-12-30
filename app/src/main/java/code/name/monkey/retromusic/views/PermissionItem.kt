@@ -1,12 +1,13 @@
 package code.name.monkey.retromusic.views
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.content.Context
 import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.core.content.withStyledAttributes
-import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.appthemehelper.util.ColorUtil
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.databinding.ItemPermissionBinding
@@ -35,7 +36,7 @@ class PermissionItem @JvmOverloads constructor(
                     R.drawable.ic_album
                 )
             )
-            val color = ThemeStore.accentColor(context)
+            val color = context.accentColor()
             binding.number.backgroundTintList =
                 ColorStateList.valueOf(ColorUtil.withAlpha(color, 0.22f))
 

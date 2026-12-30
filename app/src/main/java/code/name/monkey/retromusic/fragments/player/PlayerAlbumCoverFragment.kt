@@ -227,13 +227,14 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
         binding.lyricsView.isVisible = false
         binding.viewPager.isVisible = true
         val lyrics: View = if (PreferenceUtil.lyricsType == CoverLyricsType.REPLACE_COVER) {
-            ObjectAnimator.ofFloat(viewPager, View.ALPHA, if (visible) 0F else 1F).start()
+            ObjectAnimator.ofFloat(viewPager, View.ALPHA, if (visible) 0F else 1F).apply { duration = AppMotion.duration(300); interpolator = AppMotion.interpolator() }.start()
             lrcView
         } else {
-            ObjectAnimator.ofFloat(viewPager, View.ALPHA, 1F).start()
+            ObjectAnimator.ofFloat(viewPager, View.ALPHA, 1F).apply { duration = AppMotion.duration(300); interpolator = AppMotion.interpolator() }.start()
             binding.coverLyrics
         }
         ObjectAnimator.ofFloat(lyrics, View.ALPHA, if (visible) 1F else 0F).apply {
+            duration = AppMotion.duration(300); interpolator = AppMotion.interpolator()
             doOnEnd {
                 lyrics.isVisible = visible
             }

@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.activities
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.app.KeyguardManager
 import android.os.Bundle
 import android.view.WindowManager
@@ -78,7 +80,7 @@ class LockScreenActivity : AbsMusicServiceActivity() {
         binding.slide.apply {
             translationY = 100f
             alpha = 0f
-            animate().translationY(0f).alpha(1f).setDuration(1500).start()
+            animate().translationY(0f).alpha(1f).setDuration(AppMotion.duration(1500)).start()
         }
     }
 

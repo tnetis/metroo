@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.player.tiny
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
@@ -189,7 +191,7 @@ class TinyPlayerFragment : AbsPlayerFragment(R.layout.fragment_tiny_player),
             val animatorSet = AnimatorSet()
             animatorSet.playSequentially(animator)
 
-            animatorSet.duration = 1500
+            animatorSet.duration = AppMotion.progressDuration(1500)
             animatorSet.interpolator = LinearInterpolator()
             animatorSet.start()
         }

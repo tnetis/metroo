@@ -13,6 +13,8 @@
  */
 package code.name.monkey.retromusic.lyrics
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
@@ -409,7 +411,7 @@ class CoverLrcView @JvmOverloads constructor(
                 mCurrentTextSize = it.animatedValue as Float
                 invalidate()
             }
-            duration = 300L
+            duration = AppMotion.duration(300)
             start()
         }
     }

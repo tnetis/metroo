@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.other
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.media.AudioManager
@@ -23,7 +25,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.getSystemService
 import androidx.fragment.app.Fragment
-import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.databinding.FragmentVolumeBinding
 import code.name.monkey.retromusic.extensions.applyColor
@@ -55,7 +56,7 @@ class VolumeFragment : Fragment(), Slider.OnChangeListener, OnAudioVolumeChanged
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setTintable(ThemeStore.accentColor(requireContext()))
+        setTintable(requireContext().accentColor())
         binding.volumeDown.setOnClickListener(this)
         binding.volumeUp.setOnClickListener(this)
     }

@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.player.color
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.animation.Animator
 import android.graphics.Color
 import android.os.Bundle
@@ -190,8 +192,8 @@ class ColorPlaybackControlsFragment :
             view, x, y, startRadius.toFloat(),
             endRadius
         ).apply {
-            duration = 300
-            interpolator = AccelerateInterpolator()
+            duration = AppMotion.duration(300)
+            interpolator = AppMotion.interpolator()
         }
 
     }

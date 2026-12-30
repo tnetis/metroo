@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.adapter
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.View
@@ -25,7 +27,6 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.FragmentActivity
 import androidx.navigation.findNavController
 import androidx.recyclerview.widget.RecyclerView
-import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.retromusic.*
 import code.name.monkey.retromusic.adapter.base.MediaEntryViewHolder
 import code.name.monkey.retromusic.db.PlaylistWithSongs
@@ -149,7 +150,7 @@ class SearchAdapter(
 
             else -> {
                 holder.title?.text = dataSet[position].toString()
-                holder.title?.setTextColor(ThemeStore.accentColor(activity))
+                holder.title?.setTextColor(activity.accentColor())
             }
         }
     }

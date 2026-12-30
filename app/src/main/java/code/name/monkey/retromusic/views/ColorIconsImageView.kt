@@ -14,6 +14,8 @@
 
 package code.name.monkey.retromusic.views
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -21,7 +23,6 @@ import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
 import androidx.core.content.ContextCompat
 import androidx.core.content.withStyledAttributes
-import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.appthemehelper.util.ATHUtil
 import code.name.monkey.appthemehelper.util.ColorUtil
 import code.name.monkey.retromusic.R
@@ -55,7 +56,7 @@ class ColorIconsImageView @JvmOverloads constructor(
         } else {
             val finalColor = MaterialColors.harmonize(
                 color,
-                ThemeStore.accentColor(context)
+                context.accentColor()
             )
             backgroundTintList = ColorStateList.valueOf(ColorUtil.adjustAlpha(finalColor, 0.22f))
             imageTintList = ColorStateList.valueOf(ColorUtil.withAlpha(finalColor, 0.75f))

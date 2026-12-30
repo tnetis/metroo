@@ -93,7 +93,7 @@ abstract class AbsPlayerControlsFragment(@LayoutRes layout: Int) : AbsMusicServi
             } else {
                 progressAnimator =
                     ObjectAnimator.ofInt(seekBar, "progress", progress).apply {
-                        duration = SLIDER_ANIMATION_TIME
+                        duration = AppMotion.progressDuration(SLIDER_ANIMATION_TIME)
                         interpolator = LinearInterpolator()
                         start()
                     }
@@ -171,12 +171,12 @@ abstract class AbsPlayerControlsFragment(@LayoutRes layout: Int) : AbsMusicServi
         pivotX = (width / 2).toFloat()
         pivotY = (height / 2).toFloat()
 
-        animate().setDuration(200)
+        animate().setDuration(AppMotion.duration(200))
             .setInterpolator(DecelerateInterpolator())
             .scaleX(1.1f)
             .scaleY(1.1f)
             .withEndAction {
-                animate().setDuration(200)
+                animate().setDuration(AppMotion.duration(200))
                     .setInterpolator(AccelerateInterpolator())
                     .scaleX(1f)
                     .scaleY(1f)

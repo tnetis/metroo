@@ -14,7 +14,7 @@
 package code.name.monkey.retromusic.util
 
 import android.view.ViewGroup
-import code.name.monkey.appthemehelper.ThemeStore.Companion.accentColor
+import code.name.monkey.retromusic.extensions.accentColor
 import code.name.monkey.appthemehelper.util.ColorUtil.isColorLight
 import code.name.monkey.appthemehelper.util.MaterialValueHelper.getPrimaryTextColor
 import code.name.monkey.appthemehelper.util.TintHelper
@@ -27,7 +27,7 @@ import me.zhanghai.android.fastscroll.R
 object ThemedFastScroller {
     fun create(view: ViewGroup): FastScroller {
         val context = view.context
-        val color = accentColor(context)
+        val color = context.accentColor()
         val textColor = getPrimaryTextColor(context, isColorLight(color))
         val fastScrollerBuilder = FastScrollerBuilder(view)
         fastScrollerBuilder.useMd2Style()

@@ -32,7 +32,7 @@ import androidx.loader.content.Loader
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import code.name.monkey.appthemehelper.ThemeStore.Companion.accentColor
+import code.name.monkey.retromusic.extensions.accentColor
 import code.name.monkey.appthemehelper.common.ATHToolbarActivity
 import code.name.monkey.appthemehelper.util.ToolbarContentTintHelper
 import code.name.monkey.retromusic.extensions.*
@@ -307,7 +307,7 @@ class FoldersFragment : AbsMainActivityFragment(R.layout.fragment_folder),
                                         }
                                     }
                                 }
-                                .setActionTextColor(accentColor(requireActivity()))
+                                .setActionTextColor(requireActivity().accentColor())
                                 .show()
                         }
                     }

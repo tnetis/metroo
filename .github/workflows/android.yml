@@ -52,6 +52,12 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-33" "build-tools;33.0.2"
       - name: Lint Android
         run: chmod +x gradlew && ./gradlew lint --stacktrace
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-baseline
+          path: app/lint-baseline.xml
+          if-no-files-found: warn
 
   release:
     runs-on: ubuntu-latest

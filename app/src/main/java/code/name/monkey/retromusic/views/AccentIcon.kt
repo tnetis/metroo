@@ -1,10 +1,11 @@
 package code.name.monkey.retromusic.views
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.content.Context
 import android.content.res.ColorStateList
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatImageView
-import code.name.monkey.appthemehelper.ThemeStore
 
 class AccentIcon @JvmOverloads constructor(
     context: Context,
@@ -12,6 +13,6 @@ class AccentIcon @JvmOverloads constructor(
     defStyleAttr: Int = -1
 ) : AppCompatImageView(context, attrs, defStyleAttr) {
     init {
-        imageTintList = ColorStateList.valueOf(ThemeStore.accentColor(context))
+        imageTintList = ColorStateList.valueOf(context.accentColor())
     }
 }

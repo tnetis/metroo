@@ -55,6 +55,14 @@ object AppMotion {
         else scaled.toLong()
     }
 
+    /** Like [duration] but without the nightly stretch (continuous progress animators). */
+    fun progressDuration(baseMs: Long): Long {
+        if (PreferenceUtil.disableAnimations) return 0
+        val scale = systemScale()
+        if (scale == 0f) return 0
+        return (baseMs * scale).toLong()
+    }
+
     fun colorTransitionDuration(): Long {
         if (PreferenceUtil.disableAnimations) return 0
         val scale = systemScale()

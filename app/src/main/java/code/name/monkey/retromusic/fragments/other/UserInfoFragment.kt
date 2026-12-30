@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.other
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -71,7 +73,7 @@ class UserInfoFragment : Fragment() {
     ): View {
         sharedElementEnterTransition = MaterialContainerTransform().apply {
             drawingViewId = R.id.fragment_container
-            duration = 300L
+            duration = AppMotion.duration(300)
             scrimColor = Color.TRANSPARENT
         }
         _binding = FragmentUserInfoBinding.inflate(layoutInflater)

@@ -14,10 +14,11 @@
 
 package code.name.monkey.retromusic.views
 
+import code.name.monkey.retromusic.extensions.accentColor
+
 import android.content.Context
 import android.content.res.ColorStateList
 import android.util.AttributeSet
-import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.appthemehelper.util.ATHUtil
 import code.name.monkey.retromusic.extensions.addAlpha
 import code.name.monkey.retromusic.extensions.setItemColors
@@ -53,7 +54,7 @@ class TintedBottomNavigationView @JvmOverloads constructor(
 
             if (!PreferenceUtil.materialYou) {
                 val iconColor = ATHUtil.resolveColor(context, android.R.attr.colorControlNormal)
-                val accentColor = ThemeStore.accentColor(context)
+                val accentColor = context.accentColor()
                 setItemColors(iconColor, accentColor)
                 itemRippleColor = ColorStateList.valueOf(accentColor.addAlpha(0.08F))
                 itemActiveIndicatorColor = ColorStateList.valueOf(accentColor.addAlpha(0.12F))

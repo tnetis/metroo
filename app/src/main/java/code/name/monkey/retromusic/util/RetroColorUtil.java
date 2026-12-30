@@ -225,7 +225,7 @@ public class RetroColorUtil {
     if (VersionUtils.hasS()) {
       return ContextCompat.getColor(context, code.name.monkey.appthemehelper.R.color.m3_accent_color);
     } else {
-      return ThemeStore.Companion.accentColor(context);
+      return code.name.monkey.retromusic.extensions.ColorExtensionsKt.accentColor(context);
     }
   }
 
