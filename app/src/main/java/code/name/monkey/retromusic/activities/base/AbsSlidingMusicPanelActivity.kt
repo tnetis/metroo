@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.activities.base
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.content.Intent
@@ -318,7 +320,7 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
         navigationBarColorAnimator?.cancel()
         navigationBarColorAnimator = ValueAnimator
             .ofArgb(window.navigationBarColor, color).apply {
-                duration = ViewUtil.RETRO_MUSIC_ANIM_TIME.toLong()
+                duration = AppMotion.colorTransitionDuration()
                 interpolator = PathInterpolator(0.4f, 0f, 1f, 1f)
                 addUpdateListener { animation: ValueAnimator ->
                     setNavigationBarColorPreOreo(

@@ -21,6 +21,9 @@ android {
         // Only ship English resources; other locales are stripped from the APK/AAB
         resourceConfigurations += ['en']
 
+        // Gates the nightly-only motion redesign (see util/AppMotion.kt)
+        buildConfigField "boolean", "NIGHTLY_MOTION", "false"
+
     }
     buildTypes {
         release {
@@ -41,6 +44,7 @@ android {
             initWith debug
             applicationIdSuffix ".nightly"
             versionNameSuffix " nightly"
+            buildConfigField "boolean", "NIGHTLY_MOTION", "true"
             // Library module (:appthemehelper) only has debug/release variants
             matchingFallbacks = ['debug']
         }

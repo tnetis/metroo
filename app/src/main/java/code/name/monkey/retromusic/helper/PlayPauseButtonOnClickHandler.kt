@@ -15,9 +15,11 @@
 package code.name.monkey.retromusic.helper
 
 import android.view.View
+import code.name.monkey.retromusic.util.AppMotion
 
 class PlayPauseButtonOnClickHandler : View.OnClickListener {
     override fun onClick(v: View) {
+        AppMotion.springPress(v)
         if (MusicPlayerRemote.isPlaying) {
             MusicPlayerRemote.pauseSong()
         } else {

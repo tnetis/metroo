@@ -34,6 +34,7 @@ import androidx.core.content.getSystemService
 import androidx.core.view.*
 import code.name.monkey.appthemehelper.ThemeStore
 import code.name.monkey.appthemehelper.util.TintHelper
+import code.name.monkey.retromusic.util.AppMotion
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.RetroUtil
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -105,11 +106,8 @@ fun NavigationBarView.show() {
     drawable.setBounds(left, parent.height, right, parent.height + height)
     parent.overlay.add(drawable)
     ValueAnimator.ofInt(parent.height, top).apply {
-        duration = ANIM_DURATION
-        interpolator = AnimationUtils.loadInterpolator(
-            context,
-            android.R.interpolator.accelerate_decelerate
-        )
+        duration = AppMotion.duration(ANIM_DURATION)
+        interpolator = AppMotion.interpolator()
         addUpdateListener {
             val newTop = it.animatedValue as Int
             drawable.setBounds(left, newTop, right, newTop + height)
@@ -146,11 +144,8 @@ fun NavigationBarView.hide() {
     parent.overlay.add(drawable)
     isGone = true
     ValueAnimator.ofInt(top, parent.height).apply {
-        duration = ANIM_DURATION
-        interpolator = AnimationUtils.loadInterpolator(
-            context,
-            android.R.interpolator.accelerate_decelerate
-        )
+        duration = AppMotion.duration(ANIM_DURATION)
+        interpolator = AppMotion.interpolator()
         addUpdateListener {
             val newTop = it.animatedValue as Int
             drawable.setBounds(left, newTop, right, newTop + height)
@@ -165,7 +160,8 @@ fun NavigationBarView.hide() {
 fun View.translateYAnimate(value: Float): Animator {
     return ObjectAnimator.ofFloat(this, "translationY", value)
         .apply {
-            duration = 300
+            duration = AppMotion.duration(300)
+            interpolator = AppMotion.interpolator()
             doOnStart {
                 show()
                 bringToFront()
@@ -180,7 +176,8 @@ fun View.translateYAnimate(value: Float): Animator {
 fun BottomSheetBehavior<*>.peekHeightAnimate(value: Int): Animator {
     return ObjectAnimator.ofInt(this, "peekHeight", value)
         .apply {
-            duration = ANIM_DURATION
+            duration = AppMotion.duration(ANIM_DURATION)
+            interpolator = AppMotion.interpolator()
             start()
         }
 }

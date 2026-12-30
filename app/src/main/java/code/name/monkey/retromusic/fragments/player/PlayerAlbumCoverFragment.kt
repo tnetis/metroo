@@ -44,6 +44,8 @@ import code.name.monkey.retromusic.helper.MusicProgressViewUpdateHelper
 import code.name.monkey.retromusic.lyrics.CoverLrcView
 import code.name.monkey.retromusic.model.lyrics.Lyrics
 import code.name.monkey.retromusic.transform.CarousalPagerTransformer
+import code.name.monkey.retromusic.transform.SmoothCoverPagerTransformer
+import code.name.monkey.retromusic.util.AppMotion
 import code.name.monkey.retromusic.transform.ParallaxPagerTransformer
 import code.name.monkey.retromusic.util.CoverLyricsType
 import code.name.monkey.retromusic.util.LyricUtil
@@ -134,6 +136,9 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
 
         if (nps == Full || nps == Classic || nps == Fit || nps == Gradient) {
             binding.viewPager.offscreenPageLimit = 2
+            if (AppMotion.isNightlyMotionEnabled()) {
+                binding.viewPager.setPageTransformer(false, SmoothCoverPagerTransformer())
+            }
         } else if (PreferenceUtil.isCarouselEffect) {
             val metrics = resources.displayMetrics
             val ratio = metrics.heightPixels.toFloat() / metrics.widthPixels.toFloat()
@@ -153,6 +158,9 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
                 true,
                 PreferenceUtil.albumCoverTransform
             )
+        }
+        if (PreferenceUtil.disableAnimations) {
+            binding.viewPager.setPageTransformer(false, null)
         }
     }
 

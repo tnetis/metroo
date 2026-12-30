@@ -243,6 +243,10 @@ object PreferenceUtil {
         get() = sharedPreferences.getBoolean(CLASSIC_NOTIFICATION, false)
         set(value) = sharedPreferences.edit { putBoolean(CLASSIC_NOTIFICATION, value) }
 
+    var disableAnimations: Boolean
+        get() = sharedPreferences.getBoolean(DISABLE_ANIMATIONS, false)
+        set(value) = sharedPreferences.edit { putBoolean(DISABLE_ANIMATIONS, value) }
+
     val isScreenOnEnabled get() = sharedPreferences.getBoolean(KEEP_SCREEN_ON, false)
 
     val isSongInfo get() = sharedPreferences.getBoolean(EXTRA_SONG_INFO, false)

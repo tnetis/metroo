@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.player.material
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.graphics.drawable.GradientDrawable
@@ -80,7 +82,7 @@ class MaterialFragment : AbsPlayerFragment(R.layout.fragment_material) {
                 binding.colorGradientBackground.background = drawable
             }
         }
-        valueAnimator?.setDuration(ViewUtil.RETRO_MUSIC_ANIM_TIME.toLong())?.start()
+        valueAnimator?.setDuration(AppMotion.colorTransitionDuration())?.start()
     }
 
 

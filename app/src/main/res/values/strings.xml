@@ -13,6 +13,8 @@
     <string name="action_cast">Cast</string>
     <string name="action_clear_playing_queue">Clear playing queue</string>
     <string name="action_close_player">Close player</string>
+    <string name="pref_summary_disable_animations">Turn off transitions and animations in the app</string>
+    <string name="pref_title_disable_animations">Disable animations</string>
     <string name="action_cycle_repeat">Cycle repeat mode</string>
     <string name="action_delete">Delete</string>
     <string name="action_delete_from_device">Delete from device</string>

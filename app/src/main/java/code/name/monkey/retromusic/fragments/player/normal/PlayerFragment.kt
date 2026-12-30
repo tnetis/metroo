@@ -14,6 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.player.normal
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.animation.ArgbEvaluator
 import android.animation.ValueAnimator
 import android.content.SharedPreferences
@@ -73,7 +75,7 @@ class PlayerFragment : AbsPlayerFragment(R.layout.fragment_player),
                 binding.colorGradientBackground.background = drawable
             }
         }
-        valueAnimator?.setDuration(ViewUtil.RETRO_MUSIC_ANIM_TIME.toLong())?.start()
+        valueAnimator?.setDuration(AppMotion.colorTransitionDuration())?.start()
     }
 
     override fun onShow() {

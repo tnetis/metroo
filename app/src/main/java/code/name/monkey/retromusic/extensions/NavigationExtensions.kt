@@ -22,6 +22,9 @@ import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.navOptions
+import code.name.monkey.retromusic.BuildConfig
+import code.name.monkey.retromusic.R
+import code.name.monkey.retromusic.util.AppMotion
 
 fun Fragment.navigate(@IdRes id: Int) = findNavController().navigate(id)
 
@@ -40,11 +43,29 @@ fun AppCompatActivity.findNavController(@IdRes id: Int): NavController {
 }
 
 val fadeNavOptions
-    get() = navOptions {
-        anim {
-            enter = android.R.anim.fade_in
-            exit = android.R.anim.fade_out
-            popEnter = android.R.anim.fade_in
-            popExit = android.R.anim.fade_out
+    get() = when {
+        !AppMotion.areAnimationsEnabled() -> navOptions {
+            anim {
+                enter = 0
+                exit = 0
+                popEnter = 0
+                popExit = 0
+            }
+        }
+        BuildConfig.NIGHTLY_MOTION -> navOptions {
+            anim {
+                enter = R.anim.motion_fade_in
+                exit = R.anim.motion_fade_out
+                popEnter = R.anim.motion_fade_in
+                popExit = R.anim.motion_fade_out
+            }
+        }
+        else -> navOptions {
+            anim {
+                enter = android.R.anim.fade_in
+                exit = android.R.anim.fade_out
+                popEnter = android.R.anim.fade_in
+                popExit = android.R.anim.fade_out
+            }
         }
     }

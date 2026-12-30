@@ -1,5 +1,7 @@
 package code.name.monkey.retromusic.fragments.player
 
+import code.name.monkey.retromusic.util.AppMotion
+
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.view.View
@@ -153,12 +155,12 @@ class CoverLyricsFragment : AbsMusicServiceFragment(R.layout.fragment_cover_lyri
             lyricsLine1.alpha = 1f
             lyricsLine1.translationY = 0f
             lyricsLine1.animate().alpha(0f).translationY(-h).duration =
-                AbsPlayerFragment.VISIBILITY_ANIM_DURATION
+                AppMotion.duration(AbsPlayerFragment.VISIBILITY_ANIM_DURATION)
 
             lyricsLine2.alpha = 0f
             lyricsLine2.translationY = h
             lyricsLine2.animate().alpha(1f).translationY(0f).duration =
-                AbsPlayerFragment.VISIBILITY_ANIM_DURATION
+                AppMotion.duration(AbsPlayerFragment.VISIBILITY_ANIM_DURATION)
         }
     }
 
@@ -167,7 +169,7 @@ class CoverLyricsFragment : AbsMusicServiceFragment(R.layout.fragment_cover_lyri
     }
 
     private fun hideLyricsLayout() {
-        lyricsLayout.animate().alpha(0f).setDuration(AbsPlayerFragment.VISIBILITY_ANIM_DURATION)
+        lyricsLayout.animate().alpha(0f).setDuration(AppMotion.duration(AbsPlayerFragment.VISIBILITY_ANIM_DURATION))
             .withEndAction {
                 if (_binding == null) return@withEndAction
                 lyricsLayout.isVisible = false
