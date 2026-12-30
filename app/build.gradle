@@ -27,6 +27,9 @@ android {
             shrinkResources true
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Internal/CI testing only: sign release builds with the debug key
+            // so the APK is installable. Use a proper upload keystore for stores.
+            signingConfig signingConfigs.debug
         }
         debug {
             applicationIdSuffix '.debug'
