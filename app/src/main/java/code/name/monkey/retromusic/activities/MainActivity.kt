@@ -51,7 +51,6 @@ class MainActivity : AbsSlidingMusicPanelActivity() {
 
         setupNavigationController()
 
-        WhatsNewFragment.showChangeLog(this)
     }
 
     private fun setupNavigationController() {

@@ -127,8 +127,6 @@
 
     <string name="cascading">Cascading</string>
 
-    <string name="changelog">Changelog</string>
-    <string name="changelog_summary">Changelog maintained on the Telegram channel</string>
 
     <string name="circle">Circle</string>
 
@@ -617,7 +615,6 @@
 
     <string name="what_do_you_want_to_share">What do you want to share?</string>
 
-    <string name="whats_new">What\'s New</string>
 
     <string name="window">Window</string>
     <string name="window_corner_edges">Rounded corners</string>

@@ -18,7 +18,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.media.audiofx.AudioEffect
 import android.widget.Toast
-import androidx.fragment.app.FragmentActivity
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.activities.*
 import code.name.monkey.retromusic.activities.bugreport.BugReportActivity
@@ -42,11 +41,6 @@ object NavigationUtil {
         activity.startActivity(
             Intent(activity, DriveModeActivity::class.java), null
         )
-    }
-
-    fun gotoWhatNews(activity: FragmentActivity) {
-        val changelogBottomSheet = WhatsNewFragment()
-        changelogBottomSheet.show(activity.supportFragmentManager, WhatsNewFragment.TAG)
     }
 
     fun openEqualizer(activity: Activity) {
