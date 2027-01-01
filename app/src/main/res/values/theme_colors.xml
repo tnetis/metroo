@@ -22,7 +22,6 @@
     <color name="ate_switch_track_normal_light">#43000000</color>
     <color name="ate_text_disabled_dark">#4DFFFFFF</color>
     <color name="ate_text_disabled_light">#61000000</color>
-    <color name="m3_accent_color">@android:color/system_accent1_600</color>
     <color name="md_black_1000">#000000</color>
     <color name="md_blue_A400">#2979FF</color>
     <color name="md_cyan_400">#26c6da</color>

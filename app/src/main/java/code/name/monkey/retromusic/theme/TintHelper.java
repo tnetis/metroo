@@ -37,6 +37,7 @@ import code.name.monkey.retromusic.R;
 /**
  * @author afollestad, plusCubed
  */
+@SuppressLint({"RestrictedApi", "SoonBlockedPrivateApi"})
 public final class TintHelper {
 
     @SuppressWarnings("JavaReflectionMemberAccess")
