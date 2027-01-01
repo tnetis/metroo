@@ -28,19 +28,25 @@ abstract class AppToolbarActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if (AccentStore.changedSince(this, themeUpdateTime)) {
-            Handler(Looper.getMainLooper()).post { recreate() }
+            postRecreate()
         }
     }
 
+    fun postRecreate() {
+        Handler(Looper.getMainLooper()).post { recreate() }
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        ToolbarContentTintHelper.handleOnCreateOptionsMenu(
-            this, toolbar, menu, getToolbarBackgroundColor(toolbar)
-        )
+        toolbar?.let {
+            ToolbarContentTintHelper.handleOnCreateOptionsMenu(
+                this, it, menu, getToolbarBackgroundColor(it)
+            )
+        }
         return super.onCreateOptionsMenu(menu)
     }
 
     override fun onPrepareOptionsMenu(menu: Menu): Boolean {
-        ToolbarContentTintHelper.handleOnPrepareOptionsMenu(this, toolbar)
+        toolbar?.let { ToolbarContentTintHelper.handleOnPrepareOptionsMenu(this, it) }
         return super.onPrepareOptionsMenu(menu)
     }
 
