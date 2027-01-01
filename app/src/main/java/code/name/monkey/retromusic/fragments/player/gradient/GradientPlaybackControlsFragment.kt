@@ -21,8 +21,8 @@ import android.view.View
 import android.widget.ImageView
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.lifecycleScope
-import code.name.monkey.appthemehelper.util.ColorUtil
-import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.theme.ColorUtil
+import code.name.monkey.retromusic.theme.VersionUtils
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.applyColor
 import code.name.monkey.retromusic.extensions.ripAlpha

@@ -17,8 +17,8 @@ package code.name.monkey.retromusic
 import android.app.Application
 import androidx.preference.PreferenceManager
 import cat.ereza.customactivityoncrash.config.CaocConfig
-import code.name.monkey.appthemehelper.ThemeStore
-import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.theme.VersionUtils
+import code.name.monkey.retromusic.theme.AccentStore
 import code.name.monkey.retromusic.activities.ErrorActivity
 import code.name.monkey.retromusic.activities.MainActivity
 import code.name.monkey.retromusic.appshortcuts.DynamicShortcutManager
@@ -45,11 +45,8 @@ class App : Application() {
             modules(appModules)
         }
         // default theme
-        if (!ThemeStore.isConfigured(this, 3)) {
-            ThemeStore.editTheme(this)
-                .accentColorRes(code.name.monkey.appthemehelper.R.color.md_deep_purple_A200)
-                .coloredNavigationBar(true)
-                .commit()
+        if (!AccentStore.isConfigured(this, 3)) {
+            AccentStore.setDefaultTheme(this)
         }
         if (!BuildConfig.NIGHTLY_MOTION) {
             wallpaperAccentManager.init()

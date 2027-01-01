@@ -21,7 +21,7 @@ import android.media.audiofx.AudioEffect
 import android.os.Bundle
 import androidx.core.app.ActivityCompat
 import androidx.preference.Preference
-import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.theme.VersionUtils
 import code.name.monkey.retromusic.BLUETOOTH_PLAYBACK
 import code.name.monkey.retromusic.EQUALIZER
 import code.name.monkey.retromusic.R

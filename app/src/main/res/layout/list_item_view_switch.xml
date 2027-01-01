@@ -72,11 +72,10 @@
         android:orientation="vertical"
         app:layout_constraintGuide_begin="@dimen/list_pref_guideline_begin" />
 
-    <code.name.monkey.appthemehelper.common.views.ATESwitch
+    <com.google.android.material.materialswitch.MaterialSwitch
         android:id="@android:id/checkbox"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        app:showText="false"
         android:clickable="false"
         android:focusable="false"
         style="@style/Widget.Material3.CompoundButton.MaterialSwitch"

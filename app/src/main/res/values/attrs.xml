@@ -12,4 +12,8 @@
     </declare-styleable>
 
 
+
+    <declare-styleable name="UnitSeekBarPreference">
+        <attr name="prefUnit" format="string" />
+    </declare-styleable>
 </resources>

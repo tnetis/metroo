@@ -19,7 +19,7 @@ import code.name.monkey.retromusic.extensions.accentColor
 import android.content.Context
 import android.content.res.ColorStateList
 import android.util.AttributeSet
-import code.name.monkey.appthemehelper.util.ATHUtil
+import code.name.monkey.retromusic.theme.ATHUtil
 import code.name.monkey.retromusic.extensions.addAlpha
 import code.name.monkey.retromusic.extensions.setItemColors
 import code.name.monkey.retromusic.util.PreferenceUtil

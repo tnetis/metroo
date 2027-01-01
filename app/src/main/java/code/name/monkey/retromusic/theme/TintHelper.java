@@ -1,4 +1,4 @@
-package code.name.monkey.appthemehelper.util;
+package code.name.monkey.retromusic.theme;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
@@ -32,7 +32,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.lang.reflect.Field;
 
-import code.name.monkey.appthemehelper.R;
+import code.name.monkey.retromusic.R;
 
 /**
  * @author afollestad, plusCubed

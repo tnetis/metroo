@@ -1,4 +1,4 @@
-package code.name.monkey.appthemehelper.util
+package code.name.monkey.retromusic.theme
 
 import android.content.Context
 import android.graphics.Color

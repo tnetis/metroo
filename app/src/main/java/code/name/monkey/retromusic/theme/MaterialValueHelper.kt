@@ -1,11 +1,10 @@
-package code.name.monkey.appthemehelper.util
+package code.name.monkey.retromusic.theme
 
 import android.annotation.SuppressLint
 import android.content.Context
 import androidx.annotation.ColorInt
 import androidx.core.content.ContextCompat
 
-import code.name.monkey.appthemehelper.R
 
 object MaterialValueHelper {
 

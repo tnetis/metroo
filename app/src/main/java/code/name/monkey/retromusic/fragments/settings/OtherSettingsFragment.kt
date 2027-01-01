@@ -19,7 +19,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import androidx.preference.Preference
-import code.name.monkey.appthemehelper.common.prefs.supportv7.ATEListPreference
+import androidx.preference.ListPreference
 import code.name.monkey.retromusic.LANGUAGE_NAME
 import code.name.monkey.retromusic.LAST_ADDED_CUTOFF
 import code.name.monkey.retromusic.R
@@ -37,7 +37,7 @@ class OtherSettingsFragment : AbsSettingsFragment() {
     private val libraryViewModel by activityViewModel<LibraryViewModel>()
 
     override fun invalidateSettings() {
-        val languagePreference: ATEListPreference? = findPreference(LANGUAGE_NAME)
+        val languagePreference: ListPreference? = findPreference(LANGUAGE_NAME)
         languagePreference?.setOnPreferenceChangeListener { _, _ ->
             restartActivity()
             return@setOnPreferenceChangeListener true

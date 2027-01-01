@@ -20,13 +20,13 @@ import android.os.Bundle
 import androidx.core.content.edit
 import androidx.preference.Preference
 import androidx.preference.TwoStatePreference
-import code.name.monkey.appthemehelper.ACCENT_COLORS
-import code.name.monkey.appthemehelper.ACCENT_COLORS_SUB
-import code.name.monkey.appthemehelper.ThemeStore
-import code.name.monkey.appthemehelper.common.prefs.supportv7.ATEColorPreference
-import code.name.monkey.appthemehelper.common.prefs.supportv7.ATESwitchPreference
-import code.name.monkey.appthemehelper.util.ColorUtil
-import code.name.monkey.appthemehelper.util.VersionUtils
+import androidx.preference.CheckBoxPreference
+import code.name.monkey.retromusic.preferences.ColorPreference
+import code.name.monkey.retromusic.theme.ACCENT_COLORS
+import code.name.monkey.retromusic.theme.ACCENT_COLORS_SUB
+import code.name.monkey.retromusic.theme.AccentStore
+import code.name.monkey.retromusic.theme.ColorUtil
+import code.name.monkey.retromusic.theme.VersionUtils
 import code.name.monkey.retromusic.*
 import code.name.monkey.retromusic.appshortcuts.DynamicShortcutManager
 import code.name.monkey.retromusic.extensions.materialDialog
@@ -47,7 +47,7 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
             setSummary(it)
             it.setOnPreferenceChangeListener { _, newValue ->
                 setSummary(it, newValue)
-                ThemeStore.markChanged(requireContext())
+                AccentStore.markChanged(requireContext())
 
                 if (VersionUtils.hasNougatMR()) {
                     DynamicShortcutManager(requireContext()).updateDynamicShortcuts()
@@ -57,7 +57,7 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
             }
         }
 
-        val accentColorPref: ATEColorPreference? = findPreference(ACCENT_COLOR)
+        val accentColorPref: ColorPreference? = findPreference(ACCENT_COLOR)
         val accentColor = requireContext().accentColor()
         accentColorPref?.setColor(accentColor, ColorUtil.darkenColor(accentColor))
         accentColorPref?.setOnPreferenceClickListener {
@@ -68,7 +68,7 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
                     colors = ACCENT_COLORS,
                     subColors = ACCENT_COLORS_SUB, allowCustomArgb = true
                 ) { _, color ->
-                    ThemeStore.editTheme(requireContext()).accentColor(color).commit()
+                    AccentStore.setAccentColor(requireContext(), color)
                     if (VersionUtils.hasNougatMR())
                         DynamicShortcutManager(requireContext()).updateDynamicShortcuts()
                     restartActivity()
@@ -76,9 +76,9 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
             }
             return@setOnPreferenceClickListener true
         }
-        val blackTheme: ATESwitchPreference? = findPreference(BLACK_THEME)
+        val blackTheme: CheckBoxPreference? = findPreference(BLACK_THEME)
         blackTheme?.setOnPreferenceChangeListener { _, _ ->
-            ThemeStore.markChanged(requireContext())
+            AccentStore.markChanged(requireContext())
             if (VersionUtils.hasNougatMR()) {
                 requireActivity().setTheme(PreferenceUtil.themeResFromPrefValue("black"))
                 DynamicShortcutManager(requireContext()).updateDynamicShortcuts()
@@ -87,10 +87,10 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
             true
         }
 
-        val desaturatedColor: ATESwitchPreference? = findPreference(DESATURATED_COLOR)
+        val desaturatedColor: CheckBoxPreference? = findPreference(DESATURATED_COLOR)
         desaturatedColor?.setOnPreferenceChangeListener { _, value ->
             val desaturated = value as Boolean
-            ThemeStore.prefs(requireContext()).edit {
+            AccentStore.prefs(requireContext()).edit {
                 putBoolean("desaturated_color", desaturated)
             }
             PreferenceUtil.isDesaturatedColor = desaturated
@@ -110,7 +110,7 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
             }
         }
 
-        val materialYou: ATESwitchPreference? = findPreference(MATERIAL_YOU)
+        val materialYou: CheckBoxPreference? = findPreference(MATERIAL_YOU)
         materialYou?.setOnPreferenceChangeListener { _, newValue ->
             if (newValue as Boolean) {
                 DynamicColors.applyToActivitiesIfAvailable(App.getContext())
@@ -118,24 +118,24 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
             restartActivity()
             true
         }
-        val wallpaperAccent: ATESwitchPreference? = findPreference(WALLPAPER_ACCENT)
+        val wallpaperAccent: CheckBoxPreference? = findPreference(WALLPAPER_ACCENT)
         wallpaperAccent?.setOnPreferenceChangeListener { _, _ ->
             restartActivity()
             true
         }
-        val customFont: ATESwitchPreference? = findPreference(CUSTOM_FONT)
+        val customFont: CheckBoxPreference? = findPreference(CUSTOM_FONT)
         customFont?.setOnPreferenceChangeListener { _, _ ->
             restartActivity()
             true
         }
 
-        val adaptiveColor: ATESwitchPreference? = findPreference(ADAPTIVE_COLOR_APP)
+        val adaptiveColor: CheckBoxPreference? = findPreference(ADAPTIVE_COLOR_APP)
         adaptiveColor?.isEnabled = PreferenceUtil.nowPlayingScreen == Normal
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         addPreferencesFromResource(R.xml.pref_general)
-        val wallpaperAccent: ATESwitchPreference? = findPreference(WALLPAPER_ACCENT)
+        val wallpaperAccent: CheckBoxPreference? = findPreference(WALLPAPER_ACCENT)
         wallpaperAccent?.isVisible = VersionUtils.hasOreoMR1() && !VersionUtils.hasS()
     }
 }

@@ -44,7 +44,7 @@ import androidx.core.content.getSystemService
 import androidx.core.os.BundleCompat
 import androidx.media.MediaBrowserServiceCompat
 import androidx.preference.PreferenceManager
-import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.theme.VersionUtils
 import code.name.monkey.retromusic.*
 import code.name.monkey.retromusic.appwidgets.*
 import code.name.monkey.retromusic.R

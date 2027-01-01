@@ -1,4 +1,4 @@
-package code.name.monkey.appthemehelper.util
+package code.name.monkey.retromusic.theme
 
 import android.os.Build
 import androidx.annotation.ChecksSdkIntAtLeast

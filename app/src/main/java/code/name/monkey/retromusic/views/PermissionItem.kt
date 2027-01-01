@@ -8,7 +8,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.FrameLayout
 import androidx.core.content.withStyledAttributes
-import code.name.monkey.appthemehelper.util.ColorUtil
+import code.name.monkey.retromusic.theme.ColorUtil
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.databinding.ItemPermissionBinding
 import code.name.monkey.retromusic.extensions.accentOutlineColor

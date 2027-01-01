@@ -23,7 +23,7 @@ import androidx.core.view.updatePadding
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceManager
-import code.name.monkey.appthemehelper.common.prefs.supportv7.ATEPreferenceFragmentCompat
+import androidx.preference.PreferenceFragmentCompat
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.dip
 import code.name.monkey.retromusic.preferences.*
@@ -33,7 +33,7 @@ import dev.chrisbanes.insetter.applyInsetter
  * @author Hemanth S (h4h13).
  */
 
-abstract class AbsSettingsFragment : ATEPreferenceFragmentCompat() {
+abstract class AbsSettingsFragment : PreferenceFragmentCompat() {
 
     internal fun setSummary(preference: Preference, value: Any?) {
         val stringValue = value.toString()

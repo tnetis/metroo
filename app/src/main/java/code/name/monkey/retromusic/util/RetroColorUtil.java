@@ -32,9 +32,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-import code.name.monkey.appthemehelper.ThemeStore;
-import code.name.monkey.appthemehelper.util.ColorUtil;
-import code.name.monkey.appthemehelper.util.VersionUtils;
+import code.name.monkey.retromusic.theme.ColorUtil;
+import code.name.monkey.retromusic.theme.VersionUtils;
 
 public class RetroColorUtil {
   public static int desaturateColor(int color, float ratio) {
@@ -223,7 +222,7 @@ public class RetroColorUtil {
 
   public static int getMD3AccentColor(@NotNull Context context) {
     if (VersionUtils.hasS()) {
-      return ContextCompat.getColor(context, code.name.monkey.appthemehelper.R.color.m3_accent_color);
+      return ContextCompat.getColor(context, code.name.monkey.retromusic.R.color.m3_accent_color);
     } else {
       return code.name.monkey.retromusic.extensions.ColorExtensionsKt.accentColor(context);
     }

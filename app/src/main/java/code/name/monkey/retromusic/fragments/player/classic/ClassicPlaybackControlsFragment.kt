@@ -14,8 +14,8 @@
  */
 package code.name.monkey.retromusic.fragments.player.classic
 
-import code.name.monkey.appthemehelper.util.ColorUtil
-import code.name.monkey.appthemehelper.util.TintHelper
+import code.name.monkey.retromusic.theme.ColorUtil
+import code.name.monkey.retromusic.theme.TintHelper
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.applyColor
 import code.name.monkey.retromusic.fragments.base.StandardPlayerControlsFragment

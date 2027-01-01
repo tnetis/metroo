@@ -4,8 +4,8 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
-import code.name.monkey.appthemehelper.ThemeStore
-import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.theme.AccentStore
+import code.name.monkey.retromusic.theme.VersionUtils
 import code.name.monkey.retromusic.util.PreferenceUtil
 
 class WallpaperAccentManager(val context: Context) {
@@ -43,7 +43,7 @@ class WallpaperAccentManager(val context: Context) {
                 .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
             if (colors != null) {
                 val primaryColor = colors.primaryColor.toArgb()
-                ThemeStore.editTheme(context).wallpaperColor(context, primaryColor).commit()
+                AccentStore.setWallpaperColor(context, primaryColor)
             }
         }
     }

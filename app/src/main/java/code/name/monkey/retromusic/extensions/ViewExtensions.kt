@@ -34,7 +34,7 @@ import androidx.core.animation.doOnEnd
 import androidx.core.animation.doOnStart
 import androidx.core.content.getSystemService
 import androidx.core.view.*
-import code.name.monkey.appthemehelper.util.TintHelper
+import code.name.monkey.retromusic.theme.TintHelper
 import code.name.monkey.retromusic.util.AppMotion
 import code.name.monkey.retromusic.util.PreferenceUtil
 import code.name.monkey.retromusic.util.RetroUtil

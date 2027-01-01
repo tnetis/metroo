@@ -23,7 +23,7 @@ import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat.SRC_IN
 import androidx.core.text.parseAsHtml
 import androidx.fragment.app.DialogFragment
-import code.name.monkey.appthemehelper.common.prefs.supportv7.ATEDialogPreference
+import androidx.preference.DialogPreference
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.dialogs.BlacklistFolderChooserDialog
 import code.name.monkey.retromusic.extensions.accentTextColor
@@ -39,7 +39,7 @@ class BlacklistPreference @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = -1,
     defStyleRes: Int = -1,
-) : ATEDialogPreference(context, attrs, defStyleAttr, defStyleRes) {
+) : DialogPreference(context, attrs, defStyleAttr, defStyleRes) {
 
     init {
         icon?.colorFilter =

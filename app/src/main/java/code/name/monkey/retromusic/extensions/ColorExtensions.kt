@@ -34,10 +34,10 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.Fragment
-import code.name.monkey.appthemehelper.ThemeStore
-import code.name.monkey.appthemehelper.util.ATHUtil
-import code.name.monkey.appthemehelper.util.ColorUtil
-import code.name.monkey.appthemehelper.util.MaterialValueHelper
+import code.name.monkey.retromusic.theme.AccentStore
+import code.name.monkey.retromusic.theme.ATHUtil
+import code.name.monkey.retromusic.theme.ColorUtil
+import code.name.monkey.retromusic.theme.MaterialValueHelper
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.util.PreferenceUtil.materialYou
 import com.google.android.material.button.MaterialButton
@@ -62,9 +62,9 @@ fun Toolbar.backgroundTintList() {
 fun Context.accentColor(): Int =
     if (code.name.monkey.retromusic.BuildConfig.NIGHTLY_MOTION) {
         // Nightly: follow the Material 3 dynamic scheme instead of the ATE accent
-        resolveColor(com.google.android.material.R.attr.colorPrimary, ThemeStore.accentColor(this))
+        resolveColor(com.google.android.material.R.attr.colorPrimary, AccentStore.accentColor(this))
     } else {
-        ThemeStore.accentColor(this)
+        AccentStore.accentColor(this)
     }
 
 fun Fragment.accentColor(): Int = requireContext().accentColor()

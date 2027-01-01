@@ -45,8 +45,6 @@ android {
             applicationIdSuffix ".nightly"
             versionNameSuffix " nightly"
             buildConfigField "boolean", "NIGHTLY_MOTION", "true"
-            // Library module (:appthemehelper) only has debug/release variants
-            matchingFallbacks = ['release']
         }
     }
 
@@ -92,7 +90,6 @@ android {
 
 
 dependencies {
-    implementation project(':appthemehelper')
 
     implementation "androidx.appcompat:appcompat:$appcompat_version"
     implementation 'androidx.annotation:annotation:1.6.0'

@@ -27,9 +27,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
 import androidx.transition.Fade
-import code.name.monkey.appthemehelper.common.ATHToolbarActivity
-import code.name.monkey.appthemehelper.util.ToolbarContentTintHelper
-import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.activities.base.AppToolbarActivity
+import code.name.monkey.retromusic.theme.ToolbarContentTintHelper
+import code.name.monkey.retromusic.theme.VersionUtils
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.activities.tageditor.TagWriter
 import code.name.monkey.retromusic.databinding.FragmentLyricsBinding
@@ -184,7 +184,7 @@ class LyricsFragment : AbsMainActivityFragment(R.layout.fragment_lyrics),
             requireContext(),
             binding.toolbar,
             menu,
-            ATHToolbarActivity.getToolbarBackgroundColor(binding.toolbar)
+            AppToolbarActivity.getToolbarBackgroundColor(binding.toolbar)
         )
     }
 

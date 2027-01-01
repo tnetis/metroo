@@ -22,8 +22,8 @@ import android.view.View
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.NavigationUI
-import code.name.monkey.appthemehelper.common.ATHToolbarActivity.getToolbarBackgroundColor
-import code.name.monkey.appthemehelper.util.ToolbarContentTintHelper
+import code.name.monkey.retromusic.activities.base.AppToolbarActivity
+import code.name.monkey.retromusic.theme.ToolbarContentTintHelper
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.databinding.FragmentLibraryBinding
 import code.name.monkey.retromusic.dialogs.CreatePlaylistDialog
@@ -90,7 +90,7 @@ class LibraryFragment : AbsMainActivityFragment(R.layout.fragment_library) {
             requireContext(),
             binding.toolbar,
             menu,
-            getToolbarBackgroundColor(binding.toolbar)
+            AppToolbarActivity.getToolbarBackgroundColor(binding.toolbar)
         )
     }
 

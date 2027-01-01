@@ -1,4 +1,4 @@
-package code.name.monkey.appthemehelper
+package code.name.monkey.retromusic.theme
 
 /**
  * Designed and developed by Aidan Follestad (@afollestad)

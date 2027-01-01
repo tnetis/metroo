@@ -5,7 +5,7 @@ import android.content.Context
 import android.media.MediaPlayer
 import android.media.PlaybackParams
 import android.os.PowerManager
-import code.name.monkey.appthemehelper.util.VersionUtils.hasMarshmallow
+import code.name.monkey.retromusic.theme.VersionUtils.hasMarshmallow
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.showToast
 import code.name.monkey.retromusic.extensions.uri

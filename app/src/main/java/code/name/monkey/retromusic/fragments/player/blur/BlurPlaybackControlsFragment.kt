@@ -17,9 +17,9 @@ package code.name.monkey.retromusic.fragments.player.blur
 import android.graphics.Color
 import android.view.animation.DecelerateInterpolator
 import androidx.core.content.ContextCompat
-import code.name.monkey.appthemehelper.util.ColorUtil
-import code.name.monkey.appthemehelper.util.MaterialValueHelper
-import code.name.monkey.appthemehelper.util.TintHelper
+import code.name.monkey.retromusic.theme.ColorUtil
+import code.name.monkey.retromusic.theme.MaterialValueHelper
+import code.name.monkey.retromusic.theme.TintHelper
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.applyColor
 import code.name.monkey.retromusic.fragments.base.StandardPlayerControlsFragment
@@ -38,7 +38,7 @@ class BlurPlaybackControlsFragment :
         lastPlaybackControlsColor = Color.WHITE
         lastDisabledPlaybackControlsColor = ContextCompat.getColor(
             requireContext(),
-            code.name.monkey.appthemehelper.R.color.md_grey_500
+            code.name.monkey.retromusic.R.color.md_grey_500
         )
 
         titleView?.setTextColor(lastPlaybackControlsColor)

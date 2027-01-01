@@ -19,8 +19,8 @@ import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination
-import code.name.monkey.appthemehelper.ThemeStore
-import code.name.monkey.appthemehelper.util.VersionUtils
+import code.name.monkey.retromusic.theme.AccentStore
+import code.name.monkey.retromusic.theme.VersionUtils
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.appshortcuts.DynamicShortcutManager
 import code.name.monkey.retromusic.databinding.FragmentSettingsBinding
@@ -71,7 +71,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), ColorCallback {
     }
 
     override fun invoke(dialog: MaterialDialog, color: Int) {
-        ThemeStore.editTheme(requireContext()).accentColor(color).commit()
+        AccentStore.setAccentColor(requireContext(), color)
         if (VersionUtils.hasNougatMR())
             DynamicShortcutManager(requireContext()).updateDynamicShortcuts()
         activity?.recreate()

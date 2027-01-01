@@ -1,4 +1,4 @@
-package code.name.monkey.appthemehelper.util;
+package code.name.monkey.retromusic.theme;
 
 import android.app.Activity;
 import android.content.Context;
@@ -39,7 +39,7 @@ import androidx.core.graphics.drawable.DrawableCompat;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 
-import code.name.monkey.appthemehelper.ThemeStore;
+import code.name.monkey.retromusic.theme.AccentStore;
 
 public final class ToolbarContentTintHelper {
 
@@ -379,7 +379,7 @@ public final class ToolbarContentTintHelper {
     }
 
     public static void handleOnPrepareOptionsMenu(Activity activity, Toolbar toolbar) {
-        handleOnPrepareOptionsMenu(activity, toolbar, ThemeStore.Companion.accentColor(activity));
+        handleOnPrepareOptionsMenu(activity, toolbar, AccentStore.INSTANCE.accentColor(activity));
     }
 
     public static void handleOnPrepareOptionsMenu(Activity activity, Toolbar toolbar,
@@ -476,7 +476,7 @@ public final class ToolbarContentTintHelper {
             @Nullable Menu menu,
             int toolbarColor) {
         setToolbarContentColorBasedOnToolbarColor(context, toolbar, menu, toolbarColor,
-                ThemeStore.Companion.accentColor(context));
+                AccentStore.INSTANCE.accentColor(context));
     }
 
     public static void setToolbarContentColorBasedOnToolbarColor(

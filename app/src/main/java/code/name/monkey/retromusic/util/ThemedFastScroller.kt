@@ -15,9 +15,9 @@ package code.name.monkey.retromusic.util
 
 import android.view.ViewGroup
 import code.name.monkey.retromusic.extensions.accentColor
-import code.name.monkey.appthemehelper.util.ColorUtil.isColorLight
-import code.name.monkey.appthemehelper.util.MaterialValueHelper.getPrimaryTextColor
-import code.name.monkey.appthemehelper.util.TintHelper
+import code.name.monkey.retromusic.theme.ColorUtil.isColorLight
+import code.name.monkey.retromusic.theme.MaterialValueHelper.getPrimaryTextColor
+import code.name.monkey.retromusic.theme.TintHelper
 import code.name.monkey.retromusic.views.PopupBackground
 import me.zhanghai.android.fastscroll.FastScroller
 import me.zhanghai.android.fastscroll.FastScrollerBuilder
