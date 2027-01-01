@@ -1050,7 +1050,7 @@ class MusicService : MediaBrowserServiceCompat(),
         // We must send the album art in METADATA_KEY_ALBUM_ART key on A13+ or
         // else album art is blurry in notification
         if (isAlbumArtOnLockScreen || VersionUtils.hasT()) {
-            // val screenSize: Point = RetroUtil.getScreenSize(this)
+            val artSize = resources.displayMetrics.widthPixels.coerceAtLeast(512)
             val request = Glide.with(this)
                 .asBitmap()
                 .songCoverOptions(song)
@@ -1060,7 +1060,7 @@ class MusicService : MediaBrowserServiceCompat(),
                 request.transform(BlurTransformation.Builder(this@MusicService).build())
             }
             request.into(object :
-                CustomTarget<Bitmap?>(Target.SIZE_ORIGINAL, Target.SIZE_ORIGINAL) {
+                CustomTarget<Bitmap?>(artSize, artSize) {
                 override fun onLoadFailed(errorDrawable: Drawable?) {
                     super.onLoadFailed(errorDrawable)
                     metaData.putBitmap(

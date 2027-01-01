@@ -47,9 +47,9 @@
                         app:navigationIcon="@drawable/ic_keyboard_arrow_down" />
         </LinearLayout>
 
-        <include
-            android:id="@+id/playerControlsContainer"
-            layout="@layout/fragment_classic_controls"
+        <androidx.fragment.app.FragmentContainerView
+            android:id="@+id/playbackControlsFragment"
+            android:name="code.name.monkey.retromusic.fragments.player.classic.ClassicPlaybackControlsFragment"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:elevation="24dp"

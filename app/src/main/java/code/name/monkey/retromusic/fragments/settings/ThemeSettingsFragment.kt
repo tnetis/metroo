@@ -130,8 +130,7 @@ class ThemeSettingsFragment : AbsSettingsFragment() {
         }
 
         val adaptiveColor: ATESwitchPreference? = findPreference(ADAPTIVE_COLOR_APP)
-        adaptiveColor?.isEnabled =
-            PreferenceUtil.nowPlayingScreen in listOf(Normal, Material, Flat)
+        adaptiveColor?.isEnabled = PreferenceUtil.nowPlayingScreen == Normal
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {

@@ -3,8 +3,8 @@
  *
  * Licensed under the GNU General Public License v3
  *
- * This is free software: you can redistribute it and/or modify it
- * under the terms of the GNU General Public License as published by
+ * This is free software: you can redistribute it and/or modify it under
+ * the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
  *
  * This software is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
@@ -14,46 +14,28 @@
  */
 package code.name.monkey.retromusic.fragments.player.classic
 
-import code.name.monkey.retromusic.util.AppMotion
-
-import android.animation.ObjectAnimator
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.PorterDuff
 import android.os.Bundle
 import android.view.View
-import android.view.animation.LinearInterpolator
-import android.widget.SeekBar
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
-import androidx.fragment.app.commit
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import code.name.monkey.appthemehelper.util.ColorUtil
-import code.name.monkey.appthemehelper.util.TintHelper
 import code.name.monkey.appthemehelper.util.ToolbarContentTintHelper
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.adapter.song.PlayingQueueAdapter
 import code.name.monkey.retromusic.databinding.FragmentClassicPlayerBinding
-import code.name.monkey.retromusic.extensions.*
-import code.name.monkey.retromusic.fragments.MusicSeekSkipTouchListener
-import code.name.monkey.retromusic.fragments.base.AbsPlayerControlsFragment
+import code.name.monkey.retromusic.extensions.surfaceColor
+import code.name.monkey.retromusic.extensions.whichFragment
 import code.name.monkey.retromusic.fragments.base.AbsPlayerFragment
 import code.name.monkey.retromusic.fragments.base.goToAlbum
 import code.name.monkey.retromusic.fragments.base.goToArtist
-import code.name.monkey.retromusic.fragments.other.VolumeFragment
 import code.name.monkey.retromusic.fragments.player.PlayerAlbumCoverFragment
 import code.name.monkey.retromusic.helper.MusicPlayerRemote
-import code.name.monkey.retromusic.helper.MusicProgressViewUpdateHelper
-import code.name.monkey.retromusic.helper.PlayPauseButtonOnClickHandler
-import code.name.monkey.retromusic.misc.SimpleOnSeekbarChangeListener
 import code.name.monkey.retromusic.model.Song
-import code.name.monkey.retromusic.service.MusicService
-import code.name.monkey.retromusic.util.MusicUtil
-import code.name.monkey.retromusic.util.PreferenceUtil
-import code.name.monkey.retromusic.util.ViewUtil
 import code.name.monkey.retromusic.util.color.MediaNotificationProcessor
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetBehavior.from
@@ -67,17 +49,13 @@ import com.h6ah4i.android.widget.advrecyclerview.touchguard.RecyclerViewTouchAct
 import com.h6ah4i.android.widget.advrecyclerview.utils.WrapperAdapterUtils
 
 class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player),
-    View.OnLayoutChangeListener,
-    MusicProgressViewUpdateHelper.Callback {
+    View.OnLayoutChangeListener {
 
     private var _binding: FragmentClassicPlayerBinding? = null
     private val binding get() = _binding!!
 
     private var lastColor: Int = 0
-    private var lastPlaybackControlsColor: Int = 0
-    private var lastDisabledPlaybackControlsColor: Int = 0
-    private lateinit var progressViewUpdateHelper: MusicProgressViewUpdateHelper
-    private var volumeFragment: VolumeFragment? = null
+    private lateinit var controlsFragment: ClassicPlaybackControlsFragment
     private lateinit var shapeDrawable: MaterialShapeDrawable
     private lateinit var wrappedAdapter: RecyclerView.Adapter<*>
     private var recyclerViewDragDropManager: RecyclerViewDragDropManager? = null
@@ -118,19 +96,13 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
         }
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        progressViewUpdateHelper = MusicProgressViewUpdateHelper(this)
-    }
-
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentClassicPlayerBinding.bind(view)
+        controlsFragment = whichFragment(R.id.playbackControlsFragment)
         setupPanel()
-        setUpMusicControllers()
         setUpPlayerToolbar()
-        hideVolumeIfAvailable()
         setupRecyclerView()
 
         val coverFragment: PlayerAlbumCoverFragment = whichFragment(R.id.playerAlbumCoverFragment)
@@ -166,24 +138,13 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
         binding.text.setOnClickListener {
             goToArtist(requireActivity())
         }
-        requireActivity().onBackPressedDispatcher.addCallback(object: OnBackPressedCallback(true) {
+        requireActivity().onBackPressedDispatcher.addCallback(object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (getQueuePanel().state == BottomSheetBehavior.STATE_EXPANDED) {
                     getQueuePanel().state = BottomSheetBehavior.STATE_COLLAPSED
                 }
             }
         })
-    }
-
-    private fun hideVolumeIfAvailable() {
-        if (PreferenceUtil.isVolumeVisibilityMode) {
-            childFragmentManager.commit {
-                replace(R.id.volumeFragmentContainer, VolumeFragment.newInstance())
-            }
-            childFragmentManager.executePendingTransactions()
-            volumeFragment =
-                whichFragment(R.id.volumeFragmentContainer) as VolumeFragment?
-        }
     }
 
     override fun onDestroyView() {
@@ -207,43 +168,17 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
         val song = MusicPlayerRemote.currentSong
         binding.title.text = song.title
         binding.text.text = song.artistName
-
-        if (PreferenceUtil.isSongInfo) {
-            binding.playerControlsContainer.songInfo.text = getSongInfo(song)
-            binding.playerControlsContainer.songInfo.show()
-        } else {
-            binding.playerControlsContainer.songInfo.hide()
-        }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        progressViewUpdateHelper.start()
     }
 
     override fun onPause() {
         recyclerViewDragDropManager?.cancelDrag()
         super.onPause()
-        progressViewUpdateHelper.stop()
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         updateSong()
-        updatePlayPauseDrawableState()
         updateQueue()
-    }
-
-    override fun onPlayStateChanged() {
-        updatePlayPauseDrawableState()
-    }
-
-    override fun onRepeatModeChanged() {
-        updateRepeatState()
-    }
-
-    override fun onShuffleModeChanged() {
-        updateShuffleState()
     }
 
     override fun onPlayingMetaChanged() {
@@ -278,37 +213,9 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
         lastColor = color.backgroundColor
         libraryViewModel.updateColor(color.backgroundColor)
 
-        lastPlaybackControlsColor = color.primaryTextColor
-        lastDisabledPlaybackControlsColor = ColorUtil.withAlpha(color.primaryTextColor, 0.3f)
-
         binding.playerContainer.setBackgroundColor(color.backgroundColor)
-        binding.playerControlsContainer.songInfo.setTextColor(color.primaryTextColor)
         binding.playerQueueSubHeader.setTextColor(color.primaryTextColor)
-
-        binding.playerControlsContainer.songCurrentProgress.setTextColor(lastPlaybackControlsColor)
-        binding.playerControlsContainer.songTotalTime.setTextColor(lastPlaybackControlsColor)
-
-        ViewUtil.setProgressDrawable(
-            binding.playerControlsContainer.progressSlider,
-            color.primaryTextColor,
-            true
-        )
-        volumeFragment?.setTintableColor(color.primaryTextColor)
-
-        TintHelper.setTintAuto(
-            binding.playerControlsContainer.playPauseButton,
-            color.primaryTextColor,
-            true
-        )
-        TintHelper.setTintAuto(
-            binding.playerControlsContainer.playPauseButton,
-            color.backgroundColor,
-            false
-        )
-
-        updateRepeatState()
-        updateShuffleState()
-        updatePrevNextColor()
+        controlsFragment.setColor(color)
 
         ToolbarContentTintHelper.colorizeToolbar(
             binding.playerToolbar,
@@ -326,24 +233,6 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
 
     override fun onFavoriteToggled() {
         toggleFavorite(MusicPlayerRemote.currentSong)
-    }
-
-    override fun onUpdateProgressViews(progress: Int, total: Int) {
-        binding.playerControlsContainer.progressSlider.max = total
-
-        val animator = ObjectAnimator.ofInt(
-            binding.playerControlsContainer.progressSlider,
-            "progress",
-            progress
-        )
-        animator.duration = AppMotion.progressDuration(AbsPlayerControlsFragment.SLIDER_ANIMATION_TIME)
-        animator.interpolator = LinearInterpolator()
-        animator.start()
-
-        binding.playerControlsContainer.songTotalTime.text =
-            MusicUtil.getReadableDurationString(total.toLong())
-        binding.playerControlsContainer.songCurrentProgress.text =
-            MusicUtil.getReadableDurationString(progress.toLong())
     }
 
     private fun updateQueuePosition() {
@@ -417,122 +306,6 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
         linearLayoutManager.scrollToPositionWithOffset(MusicPlayerRemote.position + 1, 0)
     }
 
-    private fun setUpProgressSlider() {
-        binding.playerControlsContainer.progressSlider.setOnSeekBarChangeListener(object :
-            SimpleOnSeekbarChangeListener() {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) {
-                    MusicPlayerRemote.seekTo(progress)
-                    onUpdateProgressViews(
-                        MusicPlayerRemote.songProgressMillis,
-                        MusicPlayerRemote.songDurationMillis
-                    )
-                }
-            }
-        })
-    }
-
-    private fun setUpPlayPauseFab() {
-        binding.playerControlsContainer.playPauseButton.setOnClickListener(
-            PlayPauseButtonOnClickHandler()
-        )
-    }
-
-    private fun updatePlayPauseDrawableState() {
-        if (MusicPlayerRemote.isPlaying) {
-            binding.playerControlsContainer.playPauseButton.setImageResource(R.drawable.ic_pause)
-        } else {
-            binding.playerControlsContainer.playPauseButton.setImageResource(R.drawable.ic_play_arrow)
-        }
-    }
-
-    private fun setUpMusicControllers() {
-        setUpPlayPauseFab()
-        setUpPrevNext()
-        setUpRepeatButton()
-        setUpShuffleButton()
-        setUpProgressSlider()
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun setUpPrevNext() {
-        updatePrevNextColor()
-        binding.playerControlsContainer.nextButton.setOnTouchListener(
-            MusicSeekSkipTouchListener(
-                requireActivity(),
-                true
-            )
-        )
-        binding.playerControlsContainer.previousButton.setOnTouchListener(
-            MusicSeekSkipTouchListener(
-                requireActivity(),
-                false
-            )
-        )
-    }
-
-    private fun updatePrevNextColor() {
-        binding.playerControlsContainer.nextButton.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
-        binding.playerControlsContainer.previousButton.setColorFilter(
-            lastPlaybackControlsColor,
-            PorterDuff.Mode.SRC_IN
-        )
-    }
-
-    private fun setUpShuffleButton() {
-        binding.playerControlsContainer.shuffleButton.setOnClickListener { MusicPlayerRemote.toggleShuffleMode() }
-    }
-
-    fun updateShuffleState() {
-        when (MusicPlayerRemote.shuffleMode) {
-            MusicService.SHUFFLE_MODE_SHUFFLE ->
-                binding.playerControlsContainer.shuffleButton.setColorFilter(
-                    lastPlaybackControlsColor,
-                    PorterDuff.Mode.SRC_IN
-                )
-
-            else -> binding.playerControlsContainer.shuffleButton.setColorFilter(
-                lastDisabledPlaybackControlsColor,
-                PorterDuff.Mode.SRC_IN
-            )
-        }
-    }
-
-    private fun setUpRepeatButton() {
-        binding.playerControlsContainer.repeatButton.setOnClickListener { MusicPlayerRemote.cycleRepeatMode() }
-    }
-
-    fun updateRepeatState() {
-        when (MusicPlayerRemote.repeatMode) {
-            MusicService.REPEAT_MODE_NONE -> {
-                binding.playerControlsContainer.repeatButton.setImageResource(R.drawable.ic_repeat)
-                binding.playerControlsContainer.repeatButton.setColorFilter(
-                    lastDisabledPlaybackControlsColor,
-                    PorterDuff.Mode.SRC_IN
-                )
-            }
-
-            MusicService.REPEAT_MODE_ALL -> {
-                binding.playerControlsContainer.repeatButton.setImageResource(R.drawable.ic_repeat)
-                binding.playerControlsContainer.repeatButton.setColorFilter(
-                    lastPlaybackControlsColor,
-                    PorterDuff.Mode.SRC_IN
-                )
-            }
-
-            MusicService.REPEAT_MODE_THIS -> {
-                binding.playerControlsContainer.repeatButton.setImageResource(R.drawable.ic_repeat_one)
-                binding.playerControlsContainer.repeatButton.setColorFilter(
-                    lastPlaybackControlsColor,
-                    PorterDuff.Mode.SRC_IN
-                )
-            }
-        }
-    }
-
     override fun onLayoutChange(
         v: View?,
         left: Int,
@@ -546,7 +319,7 @@ class ClassicPlayerFragment : AbsPlayerFragment(R.layout.fragment_classic_player
     ) {
         val height = binding.playerContainer.height
         val width = binding.playerContainer.width
-        val finalHeight = height - (binding.playerControlsContainer.root.height + width)
+        val finalHeight = height - (binding.playbackControlsFragment.height + width)
         val panel = getQueuePanel()
         panel.peekHeight = finalHeight
     }
