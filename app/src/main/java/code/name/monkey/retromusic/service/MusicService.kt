@@ -124,6 +124,13 @@ class MusicService : MediaBrowserServiceCompat(),
 
     @JvmField
     var position = -1
+
+    @Volatile
+    private var trackOpening = false
+
+    @Volatile
+    private var mediaSessionQueueGeneration = 0
+
     private val appWidgetBig = AppWidgetBig.instance
     private val appWidgetCard = AppWidgetCard.instance
     private val appWidgetClassic = AppWidgetClassic.instance
@@ -448,6 +455,7 @@ class MusicService : MediaBrowserServiceCompat(),
     }
 
     private fun setPosition(position: Int) {
+        trackOpening = true
         openTrackAndPrepareNextAt(position) { success ->
             if (success) {
                 notifyChange(PLAY_STATE_CHANGED)
@@ -781,6 +789,7 @@ class MusicService : MediaBrowserServiceCompat(),
             if (success) {
                 prepareNextImpl()
             }
+            trackOpening = false
             notifyChange(META_CHANGED)
             notHandledMetaChangedForCurrentTrack = false
         }
@@ -811,6 +820,7 @@ class MusicService : MediaBrowserServiceCompat(),
     }
 
     fun playSongAt(position: Int) {
+        trackOpening = true
         // Every chromecast method needs to run on main thread or you are greeted with IllegalStateException
         // So it will use Main dispatcher
         // And by using Default dispatcher for local playback we are reduce the burden of main thread
@@ -954,7 +964,7 @@ class MusicService : MediaBrowserServiceCompat(),
 
                     sendChangeInternal(QUEUE_CHANGED)
                     mediaSession?.setQueueTitle(getString(R.string.now_playing_queue))
-                    mediaSession?.setQueue(playingQueue.toMediaSessionQueue())
+                    updateMediaSessionQueue()
                 }
             }
             queuesRestored = true
@@ -1135,11 +1145,14 @@ class MusicService : MediaBrowserServiceCompat(),
 
             QUEUE_CHANGED -> {
                 mediaSession?.setQueueTitle(getString(R.string.now_playing_queue))
-                mediaSession?.setQueue(playingQueue.toMediaSessionQueue())
-                updateMediaSessionMetaData(::updateMediaSessionPlaybackState) // because playing queue size might have changed
+                updateMediaSessionQueue()
+                if (!trackOpening) {
+                    // The upcoming META_CHANGED after opening a track refreshes metadata.
+                    updateMediaSessionMetaData(::updateMediaSessionPlaybackState) // because playing queue size might have changed
+                }
                 saveQueues()
                 if (playingQueue.size > 0) {
-                    prepareNext()
+                    if (!trackOpening) prepareNext()
                 } else {
                     stopForegroundAndNotification()
                 }
@@ -1298,9 +1311,24 @@ class MusicService : MediaBrowserServiceCompat(),
     }
 
     private fun saveQueues() {
+        val playingQueueSnapshot = ArrayList(playingQueue)
+        val originalQueueSnapshot = ArrayList(originalPlayingQueue)
         serviceScope.launch(IO) {
             MusicPlaybackQueueStore.getInstance(this@MusicService)
-                .saveQueues(playingQueue, originalPlayingQueue)
+                .saveQueues(playingQueueSnapshot, originalQueueSnapshot)
+        }
+    }
+
+    private fun updateMediaSessionQueue() {
+        val snapshot = ArrayList(playingQueue)
+        val generation = ++mediaSessionQueueGeneration
+        serviceScope.launch(Default) {
+            val queue = snapshot.toMediaSessionQueue()
+            withContext(Main) {
+                if (generation == mediaSessionQueueGeneration) {
+                    mediaSession?.setQueue(queue)
+                }
+            }
         }
     }
 

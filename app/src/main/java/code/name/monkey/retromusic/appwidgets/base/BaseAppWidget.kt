@@ -57,17 +57,16 @@ abstract class BaseAppWidget : AppWidgetProvider() {
      * Handle a change notification coming over from [MusicService]
      */
     fun notifyChange(service: MusicService, what: String) {
-        if (hasInstances(service)) {
-            if (META_CHANGED == what || PLAY_STATE_CHANGED == what || FAVORITE_STATE_CHANGED == what) {
-                if (what != FAVORITE_STATE_CHANGED) {
-                    // Skip redundant rebuilds when the widget already shows this song/state
-                    val song = service.currentSong
-                    val state = "${song.id}:${song.dateModified}:${service.isPlaying}"
-                    val previous = lastStates.put(javaClass.name, state)
-                    if (previous == state) return
-                }
-                performUpdate(service, null)
-            }
+        if (FAVORITE_STATE_CHANGED == what) {
+            if (hasInstances(service)) performUpdate(service, null)
+            return
+        }
+        if (META_CHANGED == what || PLAY_STATE_CHANGED == what) {
+            // Skip redundant rebuilds (and widget-manager IPC) when nothing changed.
+            val song = service.currentSong
+            val state = "${song.id}:${song.dateModified}:${service.isPlaying}"
+            if (lastStates.put(javaClass.name, state) == state) return
+            if (hasInstances(service)) performUpdate(service, null)
         }
     }
 

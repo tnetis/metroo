@@ -83,6 +83,7 @@ class HomeFragment :
         libraryViewModel.getHome().observe(viewLifecycleOwner) {
             homeAdapter.swapData(it)
         }
+        libraryViewModel.loadSuggestionsIfNeeded()
 
         loadProfile()
         setupTitle()

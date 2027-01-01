@@ -63,6 +63,30 @@ open class SongAdapter(
     }
 
     open fun swapDataSet(dataSet: List<Song>) {
+        val old = this.dataSet
+        if (old.size == dataSet.size) {
+            var sameIds = true
+            var allEqual = true
+            for (i in old.indices) {
+                val previous = old[i]
+                val current = dataSet[i]
+                if (previous != current) {
+                    allEqual = false
+                    if (previous.id != current.id) {
+                        sameIds = false
+                        break
+                    }
+                }
+            }
+            if (allEqual) return
+            if (sameIds) {
+                this.dataSet = ArrayList(dataSet)
+                for (i in old.indices) {
+                    if (old[i] != dataSet[i]) notifyItemChanged(i)
+                }
+                return
+            }
+        }
         this.dataSet = ArrayList(dataSet)
         notifyDataSetChanged()
     }

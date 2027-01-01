@@ -44,6 +44,7 @@ class PlaylistsFragment :
             else
                 adapter?.swapDataSet(listOf())
         }
+        libraryViewModel.loadPlaylistsIfNeeded()
     }
 
     override val titleRes: Int

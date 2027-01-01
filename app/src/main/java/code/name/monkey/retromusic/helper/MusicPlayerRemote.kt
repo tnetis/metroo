@@ -230,7 +230,8 @@ object MusicPlayerRemote : KoinComponent {
         if (!tryToHandleOpenPlayingQueue(
                 queue,
                 startPosition,
-                startPlaying
+                startPlaying,
+                allowEqualQueue = false
             ) && musicService != null
         ) {
             openQueue(queue, startPosition, startPlaying)
@@ -242,8 +243,16 @@ object MusicPlayerRemote : KoinComponent {
         queue: List<Song>,
         startPosition: Int,
         startPlaying: Boolean,
+        allowEqualQueue: Boolean = true,
     ): Boolean {
-        if (playingQueue === queue) {
+        if (musicService == null) return false
+        val sameQueue = playingQueue === queue || (
+            allowEqualQueue &&
+                queue.isNotEmpty() &&
+                shuffleMode != MusicService.SHUFFLE_MODE_SHUFFLE &&
+                playingQueue == queue
+            )
+        if (sameQueue) {
             if (startPlaying) {
                 playSongAt(startPosition)
             } else {

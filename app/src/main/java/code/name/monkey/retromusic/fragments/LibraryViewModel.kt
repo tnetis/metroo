@@ -37,6 +37,7 @@ import code.name.monkey.retromusic.util.logD
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.Dispatchers.Main
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -58,18 +59,63 @@ class LibraryViewModel(
     private var previousSongHistory = ArrayList<HistoryEntity>()
     val paletteColor: LiveData<Int> = _paletteColor
 
-    init {
-        loadLibraryContent()
+    @Volatile
+    private var songsLoaded = false
+    @Volatile
+    private var albumsLoaded = false
+    @Volatile
+    private var artistsLoaded = false
+    @Volatile
+    private var genresLoaded = false
+    @Volatile
+    private var playlistsLoaded = false
+    @Volatile
+    private var homeLoaded = false
+    @Volatile
+    private var suggestionsLoaded = false
+    @Volatile
+    private var songsSignature: String? = null
+    @Volatile
+    private var albumsSignature: String? = null
+    @Volatile
+    private var artistsSignature: String? = null
+    @Volatile
+    private var genresSignature: String? = null
+
+    private fun currentSongsSignature(): String =
+        "${PreferenceUtil.songSortOrder}|${PreferenceUtil.filterLength}|${PreferenceUtil.isWhiteList}"
+
+    private fun currentAlbumsSignature(): String =
+        "${PreferenceUtil.albumSortOrder}|${PreferenceUtil.filterLength}|${PreferenceUtil.isWhiteList}"
+
+    private fun currentArtistsSignature(): String =
+        "${PreferenceUtil.artistSortOrder}|${PreferenceUtil.albumArtistsOnly}|${PreferenceUtil.filterLength}|${PreferenceUtil.isWhiteList}"
+
+    private fun currentGenresSignature(): String =
+        "${PreferenceUtil.genreSortOrder}|${PreferenceUtil.filterLength}|${PreferenceUtil.isWhiteList}"
+
+    fun loadSongsIfNeeded() {
+        if (!songsLoaded || songsSignature != currentSongsSignature()) forceReload(Songs)
     }
 
-    private fun loadLibraryContent() = viewModelScope.launch(IO) {
-        fetchHomeSections()
-        fetchSuggestions()
-        fetchSongs()
-        fetchAlbums()
-        fetchArtists()
-        fetchGenres()
-        fetchPlaylists()
+    fun loadAlbumsIfNeeded() {
+        if (!albumsLoaded || albumsSignature != currentAlbumsSignature()) forceReload(Albums)
+    }
+
+    fun loadArtistsIfNeeded() {
+        if (!artistsLoaded || artistsSignature != currentArtistsSignature()) forceReload(Artists)
+    }
+
+    fun loadGenresIfNeeded() {
+        if (!genresLoaded || genresSignature != currentGenresSignature()) forceReload(Genres)
+    }
+
+    fun loadPlaylistsIfNeeded() {
+        if (!playlistsLoaded) forceReload(Playlists)
+    }
+
+    fun loadSuggestionsIfNeeded() {
+        if (!suggestionsLoaded) forceReload(Suggestions)
     }
 
     fun getSearchResult(): LiveData<List<Any>> = searchResults
@@ -128,15 +174,38 @@ class LibraryViewModel(
             searchResults.postValue(result)
         }
 
-    fun forceReload(reloadType: ReloadType) = viewModelScope.launch(IO) {
+    fun forceReload(reloadType: ReloadType) {
         when (reloadType) {
-            Songs -> fetchSongs()
-            Albums -> fetchAlbums()
-            Artists -> fetchArtists()
-            HomeSections -> fetchHomeSections()
-            Playlists -> fetchPlaylists()
-            Genres -> fetchGenres()
-            Suggestions -> fetchSuggestions()
+            Songs -> {
+                songsLoaded = true
+                songsSignature = currentSongsSignature()
+            }
+            Albums -> {
+                albumsLoaded = true
+                albumsSignature = currentAlbumsSignature()
+            }
+            Artists -> {
+                artistsLoaded = true
+                artistsSignature = currentArtistsSignature()
+            }
+            HomeSections -> homeLoaded = true
+            Playlists -> playlistsLoaded = true
+            Genres -> {
+                genresLoaded = true
+                genresSignature = currentGenresSignature()
+            }
+            Suggestions -> suggestionsLoaded = true
+        }
+        viewModelScope.launch(IO) {
+            when (reloadType) {
+                Songs -> fetchSongs()
+                Albums -> fetchAlbums()
+                Artists -> fetchArtists()
+                HomeSections -> fetchHomeSections()
+                Playlists -> fetchPlaylists()
+                Genres -> fetchGenres()
+                Suggestions -> fetchSuggestions()
+            }
         }
     }
 
@@ -146,7 +215,17 @@ class LibraryViewModel(
 
     override fun onMediaStoreChanged() {
         logD("onMediaStoreChanged")
-        loadLibraryContent()
+        viewModelScope.launch(IO) {
+            supervisorScope {
+                if (songsLoaded) launch { fetchSongs() }
+                if (albumsLoaded) launch { fetchAlbums() }
+                if (artistsLoaded) launch { fetchArtists() }
+                if (genresLoaded) launch { fetchGenres() }
+                if (playlistsLoaded) launch { fetchPlaylists() }
+                if (homeLoaded) launch { fetchHomeSections() }
+                if (suggestionsLoaded) launch { fetchSuggestions() }
+            }
+        }
     }
 
     override fun onServiceConnected() {

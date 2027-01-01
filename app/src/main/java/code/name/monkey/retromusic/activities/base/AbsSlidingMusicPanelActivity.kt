@@ -174,6 +174,7 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        addMusicServiceEventListener(libraryViewModel)
         if (!hasPermissions()) {
             startActivity(Intent(this, PermissionActivity::class.java))
             finish()
@@ -219,6 +220,7 @@ abstract class AbsSlidingMusicPanelActivity : AbsMusicServiceActivity(),
 
     override fun onDestroy() {
         super.onDestroy()
+        removeMusicServiceEventListener(libraryViewModel)
         bottomSheetBehavior.removeBottomSheetCallback(bottomSheetCallbackList)
         PreferenceUtil.unregisterOnSharedPreferenceChangedListener(this)
     }

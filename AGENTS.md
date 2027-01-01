@@ -60,6 +60,9 @@ Fichero hermano de la explicación al usuario: aquí va solo lo necesario para t
 
 ## 5. Decisiones ya tomadas en este fork (no reabrir sin motivo)
 
+- **Orden por defecto canciones = fecha de modificación:** `PreferenceUtil.songSortOrder` usa `SongSortOrder.SONG_DATE_MODIFIED`; el menú de orden sigue permitiendo elegir otro (y se guarda por usuario).
+- **Carga de librería perezosa y sin recargas innecesarias:** `LibraryViewModel` ya no carga todo en `init`; cada pestaña pide su sección con `load*IfNeeded()` (firma de preferencias + flag cargado) y la refresca al cambiar MediaStore (`AbsSlidingMusicPanelActivity` registra el VM como listener). `SongAdapter.swapDataSet` omite datasets iguales y usa `notifyItemChanged` si solo cambian campos.
+- **Cambio de pista:** `MusicPlayerRemote` reutiliza la cola si se pulsa otra canción de la misma lista sin shuffle; `MusicService` construye la cola de `MediaSession` fuera del hilo principal y omite `prepareNext`/metadata duplicados mientras abre pista; `PlayerAlbumCoverFragment` solo carga letras si están visibles; `getSongInfo` se cachea y ejecuta en IO; `BaseAppWidget` omite IPC si el estado no cambió.
 - **Solo inglés:** `resourceConfigurations += ['en']`, `locales_config.xml` = solo `en`, selector de idioma recortado a Sistema/English. Las carpetas `values-*` siguen en el repo pero no entran al APK.
 - **Dependencias podadas** (con su lección — ver §9): fuera `gridlayout` AndroidX, `mediarouter`, `material-cab`, Retrofit/OkHttp. Gson queda directo (`gson:2.10.1`, lo usa `PreferenceUtil`). `androidx.media:media:1.6.0` es **directa** (antes llegaba vía mediarouter y la rompe todo el servicio). `slidableactivity` y safeargs **siguen** (LockScreen y clases `*Args`).
 - **`loading.xml`**: se eliminó `app:layout_gravity` inválido del raíz (quedaba enmascarado por gridlayout).
@@ -108,7 +111,7 @@ Pendiente:
 4. **Migración de idioma:** con `es` guardado de versiones previas el selector queda en blanco (fallback a EN correcto). Fix: sanear `languageCode` no-`auto`/no-`en` → `auto` en `updateLocale()`.
 5. **Iconos nightly parciales:** el desplazamiento óptico no está en `ic_play_arrow_white_*` (notificación) y `ic_person_flat` sin facciones se ve raro en grande.
 6. **Layouts de reproductor:** ya son 8 temas; cada uno conserva su layout propio (se pueden reducir más a plantillas compartidas). Iconos `ic_*_white_*` de notificación siguen referenciados.
-7. **Rendimiento restante:** temas blur (`BlurTransformation` en CPU), `getSongInfo` lee metadatos con jaudiotagger en `updateSongInfo` cuando el toggle de info está activo.
+7. **Rendimiento restante:** temas blur (`BlurTransformation` en CPU).
 8. **Lint:** baseline de ~500 issues; `MissingTranslation`, `ImpliedQuantity`, `Instantiatable`, `MissingQuantity` siguen degradados a warning en `app/build.gradle` — no tocar sin revisar. Si se cambia el baseline a propósito, el primer run de lint falla con "Aborting build since new baseline file was created": descargar el artefacto `lint-baseline` y commitearlo.
 
 ## 9. Flujo de trabajo en esta PC (.git no escribible aquí)

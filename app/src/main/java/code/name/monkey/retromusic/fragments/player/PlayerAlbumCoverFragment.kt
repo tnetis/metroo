@@ -86,25 +86,31 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
         }
     }
 
+    private fun areLyricsVisible(): Boolean =
+        lyricViewNpsList.contains(PreferenceUtil.nowPlayingScreen) && PreferenceUtil.showLyrics
+
     private fun updateLyrics() {
+        if (!areLyricsVisible()) return
         val song = MusicPlayerRemote.currentSong
-        lifecycleScope.launch(Dispatchers.IO) {
+        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             val lrcFile = LyricUtil.getSyncedLyricsFile(song)
-            if (lrcFile != null) {
-                binding.lyricsView.loadLrc(lrcFile)
+            val embeddedLyrics = if (lrcFile == null) {
+                LyricUtil.getEmbeddedSyncedLyrics(song.data)
             } else {
-                val embeddedLyrics = LyricUtil.getEmbeddedSyncedLyrics(song.data)
-                if (embeddedLyrics != null) {
-                    binding.lyricsView.loadLrc(embeddedLyrics)
-                } else {
-                    withContext(Dispatchers.Main) {
+                null
+            }
+            withContext(Dispatchers.Main) {
+                if (_binding == null || MusicPlayerRemote.currentSong.id != song.id) return@withContext
+                when {
+                    lrcFile != null -> binding.lyricsView.loadLrc(lrcFile)
+                    embeddedLyrics != null -> binding.lyricsView.loadLrc(embeddedLyrics)
+                    else -> {
                         binding.lyricsView.reset()
                         binding.lyricsView.setLabel(context?.getString(R.string.no_lyrics_found))
                     }
                 }
             }
         }
-
     }
 
     override fun onUpdateProgressViews(progress: Int, total: Int) {
@@ -182,14 +188,17 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
 
     override fun onServiceConnected() {
         updatePlayingQueue()
-        updateLyrics()
+        if (areLyricsVisible()) updateLyrics()
     }
 
     override fun onPlayingMetaChanged() {
-        if (viewPager.currentItem != MusicPlayerRemote.position) {
-            viewPager.setCurrentItem(MusicPlayerRemote.position, true)
+        val target = MusicPlayerRemote.position
+        val current = viewPager.currentItem
+        if (current != target) {
+            // Avoid animating across hundreds of pages when jumping in a long queue.
+            viewPager.setCurrentItem(target, kotlin.math.abs(target - current) <= 1)
         }
-        updateLyrics()
+        if (areLyricsVisible()) updateLyrics()
     }
 
     override fun onQueueChanged() {
@@ -247,6 +256,7 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
         // Don't show lyrics container for below conditions
         if (lyricViewNpsList.contains(nps) && PreferenceUtil.showLyrics) {
             showLyrics(true)
+            updateLyrics()
             if (PreferenceUtil.lyricsType == CoverLyricsType.REPLACE_COVER) {
                 progressViewUpdateHelper?.start()
             }
@@ -259,7 +269,7 @@ class PlayerAlbumCoverFragment : AbsMusicServiceFragment(R.layout.fragment_playe
     private fun updatePlayingQueue() {
         binding.viewPager.apply {
             adapter = AlbumCoverPagerAdapter(parentFragmentManager, MusicPlayerRemote.playingQueue)
-            setCurrentItem(MusicPlayerRemote.position, true)
+            setCurrentItem(MusicPlayerRemote.position, false)
             onPageSelected(MusicPlayerRemote.position)
         }
     }

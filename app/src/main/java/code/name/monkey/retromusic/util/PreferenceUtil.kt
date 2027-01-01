@@ -148,7 +148,7 @@ object PreferenceUtil {
     var songSortOrder
         get() = sharedPreferences.getStringOrDefault(
             SONG_SORT_ORDER,
-            SongSortOrder.SONG_A_Z
+            SongSortOrder.SONG_DATE_MODIFIED
         )
         set(value) = sharedPreferences.edit {
             putString(SONG_SORT_ORDER, value)

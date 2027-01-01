@@ -36,6 +36,7 @@ class SongsFragment : AbsRecyclerViewCustomGridSizeFragment<SongAdapter, GridLay
             else
                 adapter?.swapDataSet(listOf())
         }
+        libraryViewModel.loadSongsIfNeeded()
     }
 
     override val titleRes: Int
@@ -317,7 +318,7 @@ class SongsFragment : AbsRecyclerViewCustomGridSizeFragment<SongAdapter, GridLay
 
     override fun onResume() {
         super.onResume()
-        libraryViewModel.forceReload(ReloadType.Songs)
+        libraryViewModel.loadSongsIfNeeded()
     }
 
     override fun onPause() {

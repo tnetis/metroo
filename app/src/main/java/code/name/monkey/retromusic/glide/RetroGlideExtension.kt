@@ -98,8 +98,8 @@ object RetroGlideExtension {
     ): RequestBuilder<T> {
         return diskCacheStrategy(DEFAULT_DISK_CACHE_STRATEGY_ARTIST)
             .priority(Priority.LOW)
-            .error(getDrawable(DEFAULT_ARTIST_IMAGE))
-            .placeholder(getDrawable(DEFAULT_ARTIST_IMAGE))
+            .error(DEFAULT_ARTIST_IMAGE)
+            .placeholder(DEFAULT_ARTIST_IMAGE)
             .signature(createSignature(artist))
     }
 
@@ -107,8 +107,8 @@ object RetroGlideExtension {
         song: Song
     ): RequestBuilder<T> {
         return diskCacheStrategy(DEFAULT_DISK_CACHE_STRATEGY)
-            .error(getDrawable(DEFAULT_SONG_IMAGE))
-            .placeholder(getDrawable(DEFAULT_SONG_IMAGE))
+            .error(DEFAULT_SONG_IMAGE)
+            .placeholder(DEFAULT_SONG_IMAGE)
             .signature(createSignature(song))
     }
 
@@ -123,8 +123,8 @@ object RetroGlideExtension {
         song: Song
     ): RequestBuilder<T> {
         return diskCacheStrategy(DEFAULT_DISK_CACHE_STRATEGY)
-            .error(ContextCompat.getDrawable(getContext(), DEFAULT_ALBUM_IMAGE))
-            .placeholder(ContextCompat.getDrawable(getContext(), DEFAULT_ALBUM_IMAGE))
+            .error(DEFAULT_ALBUM_IMAGE)
+            .placeholder(DEFAULT_ALBUM_IMAGE)
             .signature(createSignature(song))
     }
 

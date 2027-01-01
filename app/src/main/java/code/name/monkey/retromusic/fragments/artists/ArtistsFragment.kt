@@ -45,6 +45,7 @@ class ArtistsFragment : AbsRecyclerViewCustomGridSizeFragment<ArtistAdapter, Gri
             else
                 adapter?.swapDataSet(listOf())
         }
+        libraryViewModel.loadArtistsIfNeeded()
     }
 
     override val titleRes: Int
@@ -330,6 +331,6 @@ class ArtistsFragment : AbsRecyclerViewCustomGridSizeFragment<ArtistAdapter, Gri
 
     override fun onResume() {
         super.onResume()
-        libraryViewModel.forceReload(ReloadType.Artists)
+        libraryViewModel.loadArtistsIfNeeded()
     }
 }

@@ -44,6 +44,7 @@ GenresFragment : AbsRecyclerViewFragment<GenreAdapter, LinearLayoutManager>(),
             else
                 adapter?.swapDataSet(listOf())
         }
+        libraryViewModel.loadGenresIfNeeded()
     }
 
     override fun createLayoutManager(): LinearLayoutManager {
@@ -69,7 +70,7 @@ GenresFragment : AbsRecyclerViewFragment<GenreAdapter, LinearLayoutManager>(),
 
     override fun onResume() {
         super.onResume()
-        libraryViewModel.forceReload(ReloadType.Genres)
+        libraryViewModel.loadGenresIfNeeded()
     }
 
 

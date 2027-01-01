@@ -8,6 +8,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.LayoutRes
+import androidx.lifecycle.lifecycleScope
 import code.name.monkey.retromusic.R
 import code.name.monkey.retromusic.extensions.getSongInfo
 import code.name.monkey.retromusic.extensions.hide
@@ -18,6 +19,10 @@ import code.name.monkey.retromusic.model.Song
 import code.name.monkey.retromusic.util.PreferenceUtil
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.slider.Slider
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Shared implementation for the playback-control fragments of every player theme.
@@ -142,11 +147,19 @@ abstract class StandardPlayerControlsFragment(@LayoutRes layout: Int) :
         updateSongInfo(song)
     }
 
+    private var songInfoJob: Job? = null
+
     protected fun updateSongInfo(song: Song) {
         val info = songInfoView ?: return
+        songInfoJob?.cancel()
         if (PreferenceUtil.isSongInfo) {
-            info.text = getSongInfo(song)
             info.show()
+            songInfoJob = viewLifecycleOwner.lifecycleScope.launch {
+                val value = withContext(Dispatchers.IO) { getSongInfo(song) }
+                if (MusicPlayerRemote.currentSong.id == song.id) {
+                    songInfoView?.text = value
+                }
+            }
         } else {
             info.hide()
         }
@@ -178,6 +191,8 @@ abstract class StandardPlayerControlsFragment(@LayoutRes layout: Int) :
 
     override fun onDestroyView() {
         super.onDestroyView()
+        songInfoJob?.cancel()
+        songInfoJob = null
         controlsView = null
     }
 }

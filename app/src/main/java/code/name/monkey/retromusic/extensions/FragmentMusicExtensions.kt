@@ -1,5 +1,6 @@
 package code.name.monkey.retromusic.extensions
 
+import android.util.LruCache
 import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import code.name.monkey.retromusic.model.Song
@@ -8,11 +9,15 @@ import org.jaudiotagger.audio.AudioFileIO
 import java.io.File
 import java.net.URLEncoder
 
+private val songInfoCache = LruCache<String, String>(32)
+
 fun getSongInfo(song: Song): String {
+    val key = "${song.id}:${song.dateModified}"
+    songInfoCache.get(key)?.let { return it }
     val file = File(song.data)
-    if (file.exists()) {
-        return try {
-            val audioHeader = AudioFileIO.read(File(song.data)).audioHeader
+    val result = if (file.exists()) {
+        try {
+            val audioHeader = AudioFileIO.read(file).audioHeader
             val string: StringBuilder = StringBuilder()
             val uriFile = file.toUri()
             string.append(getMimeType(uriFile.toString())).append(" • ")
@@ -23,8 +28,11 @@ fun getSongInfo(song: Song): String {
         } catch (er: Exception) {
             " - "
         }
+    } else {
+        "-"
     }
-    return "-"
+    songInfoCache.put(key, result)
+    return result
 }
 
 private fun getMimeType(url: String): String {
