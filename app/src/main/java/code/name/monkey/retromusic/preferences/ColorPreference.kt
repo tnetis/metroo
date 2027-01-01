@@ -15,8 +15,8 @@ class ColorPreference @JvmOverloads constructor(
 ) : Preference(context, attrs, defStyleAttr) {
 
     private var rootView: View? = null
-    private var color: Int = 0
-    private var border: Int = 0
+    private var circleColor: Int = 0
+    private var borderColor: Int = 0
 
     init {
         isPersistent = false
@@ -29,21 +29,21 @@ class ColorPreference @JvmOverloads constructor(
     }
 
     fun setColor(color: Int, border: Int) {
-        this.color = color
-        this.border = border
+        circleColor = color
+        borderColor = border
         invalidateColor()
     }
 
     private fun invalidateColor() {
         val circle = rootView?.findViewById<View>(R.id.circle) ?: return
-        if (color != 0) {
+        if (circleColor != 0) {
             circle.visibility = View.VISIBLE
             val stroke = (2 * circle.resources.displayMetrics.density).toInt()
-            circle.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                setColor(color)
-                setStroke(stroke, border)
-            }
+            val drawable = GradientDrawable()
+            drawable.shape = GradientDrawable.OVAL
+            drawable.setColor(circleColor)
+            drawable.setStroke(stroke, borderColor)
+            circle.background = drawable
         } else {
             circle.visibility = View.GONE
         }
